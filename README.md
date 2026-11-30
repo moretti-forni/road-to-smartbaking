@@ -84,17 +84,7 @@ Configure a dedicated PostgreSQL instance/service for production, with its own c
 
 ## iOS and Android
 
-Capacitor still needs a static browser bundle; a Next.js server cannot run inside the native app. `npm run mobile:build` generates a React Router SPA using shared UI/data/services and small adapters in `mobile-source/`. The generated `mobile/` directory is ignored. The temporary route adapters for story and restaurant details must stay aligned with the web detail UI.
-
-Set `NEXT_PUBLIC_API_BASE_URL` to the hosted **HTTPS** `/api/v1` endpoint in `.env.local`, then:
-
-```sh
-npm run mobile:sync
-npm run mobile:ios
-npm run mobile:android
-```
-
-Add the actual native origins to server-side `RTSM_ALLOWED_ORIGINS`, for example `capacitor://localhost,http://localhost`. Native apps call the same API; they never connect directly to PostgreSQL. The mobile output remains `build/client`. Native device packaging requires Node 22+, Xcode/Android SDK, and the existing platform projects.
+See the [mobile app README](README.mobile.md) for Capacitor setup, commands, environment settings, device testing and store releases.
 
 Older designs under `docs/references/` describe prior architecture decisions; this README and `docs/technology-architecture.md` describe the current branch.
 
