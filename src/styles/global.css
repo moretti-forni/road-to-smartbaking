@@ -627,6 +627,41 @@ hr {
   line-height: 1.35;
   pointer-events: none;
 }
+.mobile-map-shield,
+.mobile-map-toggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .mobile-map-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    display: grid;
+    place-items: center;
+    touch-action: pan-y;
+  }
+  .mobile-map-toggle {
+    display: block;
+    padding: 12px 18px;
+    border: 1px solid #d6d1c8;
+    border-radius: 999px;
+    background: #fffefb;
+    color: #20201e;
+    box-shadow: 0 2px 10px #20201e30;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .mobile-map-done {
+    position: absolute;
+    z-index: 11;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .map-zoom-hint {
+    display: none;
+  }
+}
 .discovery-map .leaflet-popup-content-wrapper {
   overflow: hidden;
   border-radius: 10px;

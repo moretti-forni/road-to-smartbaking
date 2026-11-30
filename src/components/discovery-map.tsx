@@ -134,9 +134,13 @@ export default function DiscoveryMap(props: Props) {
   const [tileError, setTileError] = useState(false);
   const [tileAttempt, setTileAttempt] = useState(0);
   const [isScrollZoomEnabled, setIsScrollZoomEnabled] = useState(false);
+  const [mobileMapActive, setMobileMapActive] = useState(false);
   const { url: tileUrl, attribution } = mapTiles();
   return (
-    <div className="map-inner" onClick={() => setIsScrollZoomEnabled(true)}>
+    <div
+      className={`map-inner ${mobileMapActive ? 'mobile-map-active' : ''}`}
+      onClick={() => setIsScrollZoomEnabled(true)}
+    >
       <MapContainer
         className="discovery-map"
         center={[43.75, 13.1]}
@@ -171,6 +175,26 @@ export default function DiscoveryMap(props: Props) {
         )}
         <VenueMarkers {...props} locale={locale} />
       </MapContainer>
+      {!mobileMapActive && (
+        <div className="mobile-map-shield">
+          <button
+            type="button"
+            className="mobile-map-toggle"
+            onClick={() => setMobileMapActive(true)}
+          >
+            {t('activateMap')}
+          </button>
+        </div>
+      )}
+      {mobileMapActive && (
+        <button
+          type="button"
+          className="mobile-map-toggle mobile-map-done"
+          onClick={() => setMobileMapActive(false)}
+        >
+          {t('finishMap')}
+        </button>
+      )}
       {!isScrollZoomEnabled && !tileError && (
         <p className="map-zoom-hint">{t('mapZoomInstruction')}</p>
       )}
