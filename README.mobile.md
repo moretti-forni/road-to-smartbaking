@@ -1,6 +1,6 @@
 # RoadToSmartBaking mobile app
 
-One Capacitor app ships to iOS and Android. It packages a React Router build from shared project code and uses the existing HTTPS API. Both platforms use the app ID `com.morettiforni.roadtosmartbaking`.
+One Capacitor app ships to iOS and Android. It packages a React Router build from shared project code and uses the existing HTTPS API. The iOS bundle ID is `com.morettiforni.roadtosmartbaking.ios`. The Android application ID is `com.morettiforni.roadtosmartbaking`.
 
 ## Setup
 
