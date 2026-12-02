@@ -64,7 +64,9 @@ describe('staff image upload pipeline', () => {
     const processed = await optimizeImage(source);
     const send = vi
       .fn()
-      .mockRejectedValueOnce(Object.assign(new Error('not found'), { name: 'NotFound' }))
+      .mockRejectedValueOnce(
+        Object.assign(new Error('forbidden'), { $metadata: { httpStatusCode: 403 } }),
+      )
       .mockResolvedValueOnce({
         ContentLength: source.length,
         Body: { transformToByteArray: async () => source },
