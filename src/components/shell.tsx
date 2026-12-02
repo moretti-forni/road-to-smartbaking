@@ -14,10 +14,22 @@ import { publicPath } from '../utils/public-path';
 export function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <span className={`brand ${footer ? 'brand-footer' : ''}`}>
-      <img src={publicPath('/moretti-arch-transparent.png')} alt="" width="34" height="34" />
-      <span className="brand-name">
-        <strong>#RoadToSmartBaking</strong>
-      </span>
+      {footer ? (
+        <>
+          <img src={publicPath('/moretti-arch-transparent.png')} alt="" width="34" height="34" />
+          <span className="brand-name">
+            <strong>#RoadToSmartBaking</strong>
+          </span>
+        </>
+      ) : (
+        <img
+          className="brand-banner"
+          src={publicPath('/brand/studio-banner.png')}
+          alt="#RoadToSmartBaking"
+          width="512"
+          height="250"
+        />
+      )}
     </span>
   );
 }
@@ -55,7 +67,13 @@ export function Header() {
           </nav>
           <div className="header-tools">
             <span className="powered">
-              by <strong>MORETTI FORNI</strong>
+              by{' '}
+              <img
+                src={publicPath('/brand/moretti-forni-logo.png')}
+                alt="Moretti Forni"
+                width="800"
+                height="289"
+              />
             </span>
             <Link
               className="language"

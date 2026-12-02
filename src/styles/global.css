@@ -270,6 +270,13 @@ hr {
   width: 38px;
   height: 38px;
 }
+.site-header .brand .brand-banner {
+  width: 190px;
+  height: auto;
+  max-height: 92px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
 .brand-name {
   font-size: 15px;
   letter-spacing: -0.8px;
@@ -353,15 +360,16 @@ hr {
   gap: 25px;
 }
 .powered {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 10px;
   color: #aaa69e;
 }
-.powered strong {
-  display: inline-block;
-  font-size: 10px;
-  letter-spacing: -0.4px;
-  color: var(--white);
-  margin-left: 4px;
+.powered img {
+  display: block;
+  width: 125px;
+  height: auto;
 }
 .language {
   font-size: 11px;
@@ -1900,6 +1908,10 @@ hr {
   .brand img {
     width: 27px;
     height: 27px;
+  }
+  .site-header .brand .brand-banner {
+    width: 132px;
+    max-height: 64px;
   }
   .brand {
     gap: 8px;
