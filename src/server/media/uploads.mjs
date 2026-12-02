@@ -94,7 +94,11 @@ export async function finishUpload(input, client) {
       height: Number(existing.Metadata.height),
     };
   } catch (error) {
-    if (error.name !== 'NotFound' && error.$metadata?.httpStatusCode !== 404) throw error;
+    // S3 returns 403 for a missing object when the role cannot list the bucket.
+    // Continue only to the independently authorized incoming-object read; any
+    // actual permission failure there (or on the final write) still fails closed.
+    if (error.name !== 'NotFound' && ![403, 404].includes(error.$metadata?.httpStatusCode))
+      throw error;
   }
   const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
   if (!object.ContentLength || object.ContentLength > maxUploadBytes || !object.Body)

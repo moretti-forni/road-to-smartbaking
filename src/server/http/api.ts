@@ -209,6 +209,8 @@ export async function serveApi(request: Request) {
     if (code === '23505')
       return json({ error: 'A record with that identifier already exists' }, 409);
     console.error('API error', code ?? (error as Error).name);
+    if (requestUrl.pathname.startsWith('/api/v1/admin/media/'))
+      return json({ error: 'Image processing unavailable. Please try again.' }, 503);
     const unavailable =
       !process.env.DATABASE_URL || ['ECONNREFUSED', '57P01', '57014'].includes(code ?? '');
     return json(

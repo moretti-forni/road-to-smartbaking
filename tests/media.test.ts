@@ -64,7 +64,9 @@ describe('staff image upload pipeline', () => {
     const processed = await optimizeImage(source);
     const send = vi
       .fn()
-      .mockRejectedValueOnce(Object.assign(new Error('not found'), { name: 'NotFound' }))
+      .mockRejectedValueOnce(
+        Object.assign(new Error('forbidden'), { $metadata: { httpStatusCode: 403 } }),
+      )
       .mockResolvedValueOnce({
         ContentLength: source.length,
         Body: { transformToByteArray: async () => source },
@@ -86,13 +88,11 @@ describe('staff image upload pipeline', () => {
   it('returns an existing verified image on completion retries without another write', async () => {
     vi.stubEnv('S3_MEDIA_BUCKET', 'test-images');
     vi.stubEnv('MEDIA_PUBLIC_BASE_URL', 'https://images.example.com');
-    const send = vi
-      .fn()
-      .mockResolvedValue({
-        ContentType: 'image/webp',
-        ChecksumSHA256: 'verified-checksum',
-        Metadata: { width: '20', height: '10' },
-      });
+    const send = vi.fn().mockResolvedValue({
+      ContentType: 'image/webp',
+      ChecksumSHA256: 'verified-checksum',
+      Metadata: { width: '20', height: '10' },
+    });
     const result = await finishUpload(
       { key: 'incoming/12345678-1234-4123-8123-123456789abc' },
       { send },
