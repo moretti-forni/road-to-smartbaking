@@ -245,7 +245,7 @@ export function StoryEditor({
                     await api.write(
                       'post',
                       `stories/${language}/${encodeURIComponent(slug)}/withdraw`,
-                      undefined,
+                      {},
                     );
                     setVisibility((current) => ({ ...current, [language]: false }));
                   }, 'Story version unpublished.')
