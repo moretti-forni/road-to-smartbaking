@@ -26,7 +26,19 @@ async function invokeFunction(arn, input, transport) {
     if (response.FunctionError || !response.Payload) throw new Error('Data function failed');
     const result = responseSchema.parse(JSON.parse(Buffer.from(response.Payload).toString('utf8')));
     return result;
-  } catch {
+  } catch (error) {
+    const categories = new Set([
+      'TooManyRequestsException',
+      'TimeoutError',
+      'NetworkingError',
+      'ServiceException',
+      'AccessDeniedException',
+    ]);
+    const category = categories.has(error?.name) ? error.name : 'Other';
+    console.error('Private service invocation failed', {
+      service: arn === process.env.RTSM_STAFF_FUNCTION_ARN ? 'staff' : 'data',
+      category,
+    });
     throw new ApiError(503, 'Data service unavailable');
   }
 }
