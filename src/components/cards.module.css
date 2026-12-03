@@ -87,7 +87,7 @@
   max-width: calc(100% - 118px);
   font-size: 28px;
   margin: 0;
-  font-weight: 400;
+  font-weight: 700;
 }
 .location {
   position: relative;
@@ -228,7 +228,7 @@
   font-family: var(--display);
   font-size: 27px;
   line-height: 1.23;
-  font-weight: 400;
+  font-weight: 700;
   margin: 12px 0;
 }
 .story h3 a:hover {

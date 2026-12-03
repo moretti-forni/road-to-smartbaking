@@ -4,12 +4,6 @@
   font-weight: 100 900;
   font-display: swap;
 }
-@font-face {
-  font-family: 'DM Serif Display';
-  src: url('/fonts/DMSerifDisplay-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-display: swap;
-}
 :root {
   --red: #d62839;
   --red-dark: #a91f2d;
@@ -19,8 +13,9 @@
   --white: #fffefb;
   --stone: #dedad3;
   --muted: #6f6b65;
-  --display: 'DM Serif Display', Georgia, serif;
+  --display: Roboto, Arial, sans-serif;
   --interface: Roboto, Arial, sans-serif;
+  --sans: var(--interface);
 }
 * {
   box-sizing: border-box;
@@ -51,7 +46,8 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 button,
@@ -100,7 +96,7 @@ figure {
 h1,
 h2,
 h3 {
-  font-weight: 400;
+  font-weight: 700;
 }
 h1,
 h2 {
@@ -112,7 +108,7 @@ h1 {
   line-height: 1.09;
 }
 h1 em {
-  font-weight: 400;
+  font-weight: inherit;
   color: var(--red);
   font-style: normal;
 }
