@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { readdir } from 'node:fs/promises';
 import pg from 'pg';
 import { passwordLogin, hashPassword } from '../src/server/auth/password.mjs';
 import {
@@ -41,12 +42,18 @@ suite('real PostgreSQL migrations and staff authentication', () => {
     vi.unstubAllEnvs();
   });
   it('migrates a fresh schema, is repeatable, and detects modified migration history', async () => {
-    expect(
-      (await db.query('SELECT count(*)::int AS count FROM rtsm_schema_migration')).rows[0].count,
-    ).toBe(7);
+    const migrations = (await readdir('src/server/db/migrations'))
+      .filter((name) => /^\d{3}-.+\.sql$/.test(name))
+      .sort();
+    const applied = async () =>
+      (await db.query('SELECT name FROM rtsm_schema_migration ORDER BY name')).rows.map(
+        ({ name }) => name,
+      );
+    expect(await applied()).toEqual(migrations);
     await run(process.execPath, ['scripts/migrate.mjs'], {
       env: { ...process.env, DATABASE_URL: databaseUrl },
     });
+    expect(await applied()).toEqual(migrations);
     const original = (
       await db.query('SELECT checksum FROM rtsm_schema_migration WHERE name = $1', [
         '001-initial-schema.sql',

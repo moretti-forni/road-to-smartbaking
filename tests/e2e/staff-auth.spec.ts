@@ -31,6 +31,16 @@ test('staff password signs in, restores a session and logs out', async ({ page }
   );
   await page.getByRole('button', { name: 'Shops', exact: true }).click();
   await page.getByRole('button', { name: 'New shop', exact: true }).click();
+  await expect(page.getByLabel('Upload image', { exact: true })).toBeDisabled();
+  await page.getByLabel('Shop name').fill('Browser test shop');
+  await page.getByLabel('Street address').fill('1 Test Street');
+  await page.getByLabel('City', { exact: true }).fill('Rome');
+  await page.getByLabel('Country', { exact: true }).fill('Italy');
+  await page.getByLabel('Latitude').fill('41.9');
+  await page.getByLabel('Longitude').fill('12.5');
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Edit shop' })).toBeVisible();
+  await page.getByLabel('Shop name').fill('Unsaved edit');
   await page.getByLabel('Upload image', { exact: true }).setInputFiles({
     name: 'test.png',
     mimeType: 'image/png',
@@ -43,8 +53,14 @@ test('staff password signs in, restores a session and logs out', async ({ page }
     'https://images.example.test/media/test.webp',
   );
   await expect(
-    page.getByText('Image uploaded. Add alt text, then save your draft to keep it.'),
+    page.getByText('Image saved to the draft. Save the draft to keep other edits.'),
   ).toBeVisible();
+  const draft = await page.request.get('/api/v1/admin/drafts/shop/browser-test-shop/shared');
+  expect(draft.ok()).toBe(true);
+  expect((await draft.json()).payload).toMatchObject({
+    name: 'Browser test shop',
+    imageUrl: 'https://images.example.test/media/test.webp',
+  });
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
