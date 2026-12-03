@@ -34,7 +34,7 @@ export type Review = {
   details: Pick<
     ListingRequest,
     'businessName' | 'category' | 'address' | 'city' | 'country' | 'oven' | 'contactName' | 'email'
-  > & { website?: string; notes?: string };
+  > & { website?: string; notes?: string; ovenSerialNumber?: string; instagram?: string };
 };
 
 export function ShopEditor({

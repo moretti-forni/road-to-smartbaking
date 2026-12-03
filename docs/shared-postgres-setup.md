@@ -1,5 +1,15 @@
 # Shared PostgreSQL: four content tables
 
+## Listing request fields upgrade
+
+Before deploying the version that collects oven serial numbers and Instagram URLs,
+apply `src/server/db/migrations/008-request-oven-instagram.sql` to the
+`road_to_smartbaking` schema in each target database using the migration owner and
+verified TLS. Confirm `current_database()` and set the search path explicitly;
+do not run the legacy migration chain on a shared database. Apply it separately
+to development and production, before deploying the matching data and staff
+functions and frontend. Existing records keep null values for both new fields.
+
 Target: the `morettihub-dev` logical database in the existing RDS instance. The development Hub configuration at `/morettiforni-ws-iot/dev/config` identifies the endpoint. The RDS instance name can contain `prod` even though the requested logical database is `morettihub-dev`; always check `current_database()` before changing anything.
 
 ## Fresh installation

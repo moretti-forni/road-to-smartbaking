@@ -62,6 +62,8 @@ export type ListingRequest = {
   city: string;
   country: string;
   oven: string;
+  ovenSerialNumber: string | null;
+  instagram: string | null;
   website: string | null;
   contactName: string;
   email: string;

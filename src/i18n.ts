@@ -117,7 +117,9 @@ export const resources = {
       listingCountry: 'Paese',
       listingAddress: 'Indirizzo completo',
       listingOven: 'Forno Moretti Forni',
-      listingWebsite: 'Sito web o Instagram (facoltativo)',
+      listingOvenSerial: 'Matricola del forno (facoltativa)',
+      listingWebsite: 'Sito web (facoltativo)',
+      listingInstagram: 'Instagram (facoltativo)',
       socialGuidance:
         'Se il locale ha un profilo social, pubblica una foto del forno Moretti Forni e condividi il link nelle note per agevolare la verifica. Non è obbligatorio.',
       listingContactName: 'Nome e cognome',
@@ -281,7 +283,9 @@ export const resources = {
       listingCountry: 'Country',
       listingAddress: 'Full address',
       listingOven: 'Moretti Forni oven',
-      listingWebsite: 'Website or Instagram (optional)',
+      listingOvenSerial: 'Oven serial number (optional)',
+      listingWebsite: 'Website (optional)',
+      listingInstagram: 'Instagram (optional)',
       socialGuidance:
         'If your venue has a social account, publish a photo of your Moretti Forni oven and share the link in the notes to help verification. This is optional.',
       listingContactName: 'Full name',
