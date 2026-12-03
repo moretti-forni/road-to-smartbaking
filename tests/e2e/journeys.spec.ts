@@ -208,6 +208,7 @@ test('mobile discovery filters and popup stay inside their containers', async ({
     }
     await expect(page.locator('.map-zoom-hint')).toBeHidden();
     await expect(page.locator('.map-label')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Attiva la mappa' }).click();
     await page.locator('.moretti-map-marker').click();
     const popup = page.locator('.leaflet-popup');
     await expect(popup).toBeVisible();
@@ -241,6 +242,7 @@ test('mobile discovery filters and popup stay inside their containers', async ({
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/it?city=Roma');
   await expect(page.locator('.leaflet-container')).toBeVisible();
+  await page.getByRole('button', { name: 'Attiva la mappa' }).click();
   const pins = page.locator('.leaflet-overlay-pane path.leaflet-interactive');
   for (let step = 0; step < 5 && (await pins.count()) === 0; step++) {
     await page.locator('.venue-cluster').first().click();
@@ -313,6 +315,9 @@ test('map searches automatically after zoom and drag without popup or history si
     .click();
   const historyLength = await page.evaluate(() => history.length);
   await expect(page.locator('.map-search')).toHaveCount(0);
+  if (testInfo.project.name === 'mobile') {
+    await page.getByRole('button', { name: 'Attiva la mappa' }).click();
+  }
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('bounds')).not.toBeNull();
   const zoomBounds = new URL(page.url()).searchParams.get('bounds');
