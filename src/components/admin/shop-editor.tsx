@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import type { StudioPin } from './studio-map';
 import {
@@ -58,6 +58,12 @@ export function ShopEditor({
   const [preview, setPreview] = useState<Draft<Shop>>();
   const path = shop ? draftPath('shop', shop.slug, 'shared') : undefined;
   const [published, setPublished] = useState(shop?.visible ?? false);
+  const [savingImage, setSavingImage] = useState(false);
+  const savedPayload = useRef(
+    shop
+      ? Object.fromEntries(Object.entries(shop).filter(([, value]) => value != null))
+      : undefined,
+  );
 
   const defaults = shop ?? request?.review.details;
   const [name, setName] = useState(shop?.name ?? request?.review.details.businessName ?? '');
@@ -134,6 +140,7 @@ export function ShopEditor({
           },
         );
         setRevision(draft.revision);
+        savedPayload.current = draft.payload;
         if (!shop)
           onSaved({
             ...draft.payload,
@@ -173,7 +180,7 @@ export function ShopEditor({
           </p>
         )}
         <form onSubmit={submit}>
-          <fieldset disabled={busy}>
+          <fieldset disabled={busy || savingImage}>
             <div className={styles.fields}>
               <Field name="name" label="Shop name">
                 <input
@@ -232,7 +239,32 @@ export function ShopEditor({
                 onChange={(event) => setImage(event.target.value)}
               />
             </Field>
-            <ImageUpload api={api} onUploaded={({ url }) => setImage(url)} />
+            <ImageUpload
+              api={api}
+              disabled={!shop || Boolean(request)}
+              onBusyChange={setSavingImage}
+              onUploaded={async ({ url }) => {
+                setImage(url);
+                if (!shop || !savedPayload.current)
+                  throw new Error('Save the shop draft before uploading an image.');
+                setSavingImage(true);
+                try {
+                  const draft = await api.write<Draft<Shop>>(
+                    'put',
+                    draftPath('shop', shop.slug, 'shared'),
+                    {
+                      payload: { ...savedPayload.current, imageUrl: url },
+                      revision,
+                      newRecord: false,
+                    },
+                  );
+                  savedPayload.current = draft.payload;
+                  setRevision(draft.revision);
+                } finally {
+                  setSavingImage(false);
+                }
+              }}
+            />
             <h3>Localized content</h3>
             <LanguageToggle language={language} onChange={setLanguage} />
             {languages.map((locale) => (

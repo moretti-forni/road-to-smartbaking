@@ -5,9 +5,13 @@ import { apiError } from '../../services/studio';
 export function ImageUpload({
   api,
   onUploaded,
+  disabled = false,
+  onBusyChange,
 }: {
   api: StaffApi;
-  onUploaded: (image: { url: string; width: number; height: number }) => void;
+  onUploaded: (image: { url: string; width: number; height: number }) => Promise<void>;
+  disabled?: boolean;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const id = useId();
   const [busy, setBusy] = useState(false);
@@ -22,6 +26,7 @@ export function ImageUpload({
       return;
     }
     setBusy(true);
+    onBusyChange?.(true);
     setMessage('Uploading and optimizing image…');
     try {
       const signed = await api.write<{ url: string; fields: Record<string, string>; key: string }>(
@@ -39,12 +44,13 @@ export function ImageUpload({
         'media/complete',
         { key: signed.key },
       );
-      onUploaded(image);
-      setMessage('Image uploaded. Add alt text, then save your draft to keep it.');
+      await onUploaded(image);
+      setMessage('Image saved to the draft. Save the draft to keep other edits.');
     } catch (error) {
-      setMessage(apiError(error));
+      setMessage(`Image was not saved to the draft: ${apiError(error)}`);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
       input.value = '';
     }
   }
@@ -55,10 +61,11 @@ export function ImageUpload({
         id={id}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
-        disabled={busy}
+        disabled={busy || disabled}
         onChange={upload}
       />
       <small>JPEG, PNG, WebP or AVIF · up to 10 MB</small>
+      {disabled && <small>Save this draft once before uploading an image.</small>}
       {message && <p role="status">{message}</p>}
     </div>
   );

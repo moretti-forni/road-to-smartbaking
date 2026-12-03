@@ -1,7 +1,7 @@
 'use client';
 import { ImageUpload } from './image-upload';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import {
@@ -90,6 +90,20 @@ export function StoryEditor({
       >,
   );
   const [preview, setPreview] = useState<{ draft: Draft<StoryDetail>; language: Language }>();
+  const [savingImage, setSavingImage] = useState(false);
+  const savedPayloads = useRef<Partial<Record<Language, StoryDetail>>>(
+    Object.fromEntries(
+      versions.map((version) => [
+        version.language,
+        Object.fromEntries(Object.entries(version).filter(([, value]) => value != null)),
+      ]),
+    ),
+  );
+  const savedBlockKeys = useRef<Partial<Record<Language, number[]>>>(
+    Object.fromEntries(
+      versions.map((version) => [version.language, version.blocks.map((_, index) => index)]),
+    ),
+  );
   const path = slug ? draftPath('story', slug, language) : undefined;
   const revision = revisions[language];
 
@@ -120,6 +134,11 @@ export function StoryEditor({
         }),
     );
     const key = slug ?? (text('slug') || slugify(text('it.title') || text('en.title')));
+    const blockKeys = Object.fromEntries(
+      languages
+        .filter((locale) => enabled[locale])
+        .map((locale) => [locale, JSON.parse(text(`${locale}.blockKeys`))]),
+    ) as Partial<Record<Language, number[]>>;
     void save(async () => {
       const saved = await api.write<StoryDraft[]>(
         'put',
@@ -130,6 +149,10 @@ export function StoryEditor({
         },
       );
       setRevisions(Object.fromEntries(saved.map((draft) => [draft.language, draft.revision])));
+      for (const draft of saved) {
+        savedPayloads.current[draft.language] = draft.payload;
+        savedBlockKeys.current[draft.language] = blockKeys[draft.language];
+      }
       if (!slug)
         onSaved({
           slug: key,
@@ -161,7 +184,7 @@ export function StoryEditor({
         )}
       </div>
       <form onSubmit={submit} noValidate>
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy || savingImage}>
           <label>
             Shared slug
             <input
@@ -178,7 +201,63 @@ export function StoryEditor({
               <div key={locale} hidden={locale !== language} lang={locale}>
                 {enabled[locale] ? (
                   <>
-                    <StoryVersionEditor language={locale} story={story} api={api} />
+                    <StoryVersionEditor
+                      language={locale}
+                      story={story}
+                      api={api}
+                      onUploadBusyChange={setSavingImage}
+                      canUpload={Boolean(slug && savedPayloads.current[locale])}
+                      onImageSaved={async (image, blockKey) => {
+                        const payload = savedPayloads.current[locale];
+                        if (!slug || !payload)
+                          throw new Error('Save this story version before uploading an image.');
+                        const updated = { ...payload };
+                        let keys = savedBlockKeys.current[locale] ?? [];
+                        if (blockKey === undefined) {
+                          updated.coverImageUrl = image.url;
+                        } else {
+                          keys = [...keys];
+                          const blocks = [...payload.blocks];
+                          const index = keys.indexOf(blockKey);
+                          if (index < 0) {
+                            keys.push(blockKey);
+                            blocks.push({
+                              type: 'image',
+                              image: image.url,
+                              alt: '',
+                              aspectRatio: image.width / image.height,
+                            });
+                          } else {
+                            const block = blocks[index];
+                            if (!block || block.type !== 'image')
+                              throw new Error('The saved article block changed. Reload the story.');
+                            blocks[index] = {
+                              ...block,
+                              image: image.url,
+                              aspectRatio: image.width / image.height,
+                            };
+                          }
+                          updated.blocks = blocks;
+                        }
+                        setSavingImage(true);
+                        try {
+                          const draft = await api.write<StoryDraft>(
+                            'put',
+                            draftPath('story', slug, locale),
+                            {
+                              payload: updated,
+                              revision: revisions[locale] ?? null,
+                              newRecord: false,
+                            },
+                          );
+                          savedPayloads.current[locale] = draft.payload;
+                          savedBlockKeys.current[locale] = keys;
+                          setRevisions((current) => ({ ...current, [locale]: draft.revision }));
+                        } finally {
+                          setSavingImage(false);
+                        }
+                      }}
+                    />
                     {!story && (
                       <button
                         type="button"
@@ -269,10 +348,19 @@ function StoryVersionEditor({
   story,
   language,
   api,
+  canUpload,
+  onImageSaved,
+  onUploadBusyChange,
 }: {
   story?: StoryDetail;
   language: Language;
   api: StaffApi;
+  canUpload: boolean;
+  onUploadBusyChange: (busy: boolean) => void;
+  onImageSaved: (
+    image: { url: string; width: number; height: number },
+    blockKey?: number,
+  ) => Promise<void>;
 }) {
   const field = (name: string) => `${language}.${name}`;
   const category = story?.category ?? '#RoadToSmartBaking';
@@ -335,7 +423,15 @@ function StoryVersionEditor({
           onChange={(event) => setCover(event.target.value)}
         />
       </Field>
-      <ImageUpload api={api} onUploaded={({ url }) => setCover(url)} />
+      <ImageUpload
+        api={api}
+        disabled={!canUpload}
+        onBusyChange={onUploadBusyChange}
+        onUploaded={async (image) => {
+          setCover(image.url);
+          await onImageSaved(image);
+        }}
+      />
       <Field
         name={field('coverImageAlt')}
         label="Cover image alt text"
@@ -393,9 +489,16 @@ function StoryVersionEditor({
               </label>
               <ImageUpload
                 api={api}
-                onUploaded={({ url, width, height }) =>
-                  updateBlock(key, { ...block, image: url, aspectRatio: width / height })
-                }
+                disabled={!canUpload}
+                onBusyChange={onUploadBusyChange}
+                onUploaded={async (image) => {
+                  updateBlock(key, {
+                    ...block,
+                    image: image.url,
+                    aspectRatio: image.width / image.height,
+                  });
+                  await onImageSaved(image, key);
+                }}
               />
               <label>
                 Image alt text
@@ -445,6 +548,11 @@ function StoryVersionEditor({
         type="hidden"
         name={field('blocks')}
         value={JSON.stringify(blocks.map(({ block }) => block))}
+      />
+      <input
+        type="hidden"
+        name={field('blockKeys')}
+        value={JSON.stringify(blocks.map(({ key }) => key))}
       />
 
       <Preview image={cover} alt={story?.coverImageAlt} title={title || 'Story title'}>
