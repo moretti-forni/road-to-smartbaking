@@ -2601,6 +2601,9 @@ hr {
 .card-grid {
   align-items: start;
 }
+.stories-grid {
+  align-items: stretch;
+}
 
 .discovery-map .venue-cluster {
   display: grid;
