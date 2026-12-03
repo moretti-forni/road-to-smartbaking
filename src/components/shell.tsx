@@ -67,7 +67,6 @@ export function Header() {
           </nav>
           <div className="header-tools">
             <span className="powered">
-              by{' '}
               <img
                 src={publicPath('/brand/moretti-forni-logo.png')}
                 alt="Moretti Forni"
