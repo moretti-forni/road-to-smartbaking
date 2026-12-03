@@ -24,7 +24,7 @@ export function Brand({ footer = false }: { footer?: boolean }) {
       ) : (
         <img
           className="brand-banner"
-          src={publicPath('/brand/studio-banner.png')}
+          src={publicPath('/brand/road-to-smartbaking-transparent.png')}
           alt="#RoadToSmartBaking"
           width="512"
           height="250"

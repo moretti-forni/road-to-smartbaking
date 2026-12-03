@@ -365,7 +365,7 @@ function Studio({ token, onSignOut }: { token: string; onSignOut: () => void }) 
       <aside className={styles.rail}>
         <div className={styles.brand}>
           <img
-            src={publicPath('/brand/studio-banner.png')}
+            src={publicPath('/brand/road-to-smartbaking-transparent.png')}
             alt="#RoadToSmartBaking"
             width="512"
             height="250"

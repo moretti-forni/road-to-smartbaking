@@ -275,7 +275,6 @@ hr {
   height: auto;
   max-height: 92px;
   object-fit: contain;
-  mix-blend-mode: screen;
 }
 .brand-name {
   font-size: 15px;
