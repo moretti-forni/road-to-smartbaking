@@ -1,6 +1,6 @@
 @font-face {
-  font-family: Inter;
-  src: url('/fonts/Inter-Variable.ttf') format('truetype');
+  font-family: Roboto;
+  src: url('/fonts/Roboto-Variable.ttf') format('truetype');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -20,7 +20,7 @@
   --stone: #dedad3;
   --muted: #6f6b65;
   --display: 'DM Serif Display', Georgia, serif;
-  --interface: Inter, Arial, sans-serif;
+  --interface: Roboto, Arial, sans-serif;
 }
 * {
   box-sizing: border-box;
