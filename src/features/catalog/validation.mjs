@@ -29,6 +29,8 @@ export const requestInput = z.object({
   category: category.exclude(['other']),
   businessName: text(160),
   oven: text(120),
+  ovenSerialNumber: text(120).optional(),
+  instagram: url.optional(),
   contactName: text(160),
   email: z.email().max(254),
   notes: z.string().trim().max(8000).optional(),

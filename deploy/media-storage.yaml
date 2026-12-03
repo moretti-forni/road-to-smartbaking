@@ -3,8 +3,8 @@ Description: Private staging image storage and CloudFront delivery. Does not cre
 Parameters:
   AllowedOrigin:
     Type: CommaDelimitedList
-    AllowedPattern: 'https://[^/ ]+'
-    Description: Comma-separated exact HTTPS application origins, without trailing slashes.
+    AllowedPattern: '^(https://[^/ ]+|http://127\.0\.0\.1:5173)$'
+    Description: Comma-separated exact HTTPS application origins and optional http://127.0.0.1:5173, without trailing slashes.
 Resources:
   MediaBucket:
     Type: AWS::S3::Bucket

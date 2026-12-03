@@ -1,13 +1,7 @@
 @font-face {
-  font-family: Inter;
-  src: url('/fonts/Inter-Variable.ttf') format('truetype');
+  font-family: Roboto;
+  src: url('/fonts/Roboto-Variable.ttf') format('truetype');
   font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'DM Serif Display';
-  src: url('/fonts/DMSerifDisplay-Regular.ttf') format('truetype');
-  font-weight: 400;
   font-display: swap;
 }
 :root {
@@ -19,8 +13,9 @@
   --white: #fffefb;
   --stone: #dedad3;
   --muted: #6f6b65;
-  --display: 'DM Serif Display', Georgia, serif;
-  --interface: Inter, Arial, sans-serif;
+  --display: Roboto, Arial, sans-serif;
+  --interface: Roboto, Arial, sans-serif;
+  --sans: var(--interface);
 }
 * {
   box-sizing: border-box;
@@ -51,7 +46,8 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 button,
@@ -100,7 +96,7 @@ figure {
 h1,
 h2,
 h3 {
-  font-weight: 400;
+  font-weight: 700;
 }
 h1,
 h2 {
@@ -112,7 +108,7 @@ h1 {
   line-height: 1.09;
 }
 h1 em {
-  font-weight: 400;
+  font-weight: inherit;
   color: var(--red);
   font-style: normal;
 }
@@ -270,6 +266,12 @@ hr {
   width: 38px;
   height: 38px;
 }
+.site-header .brand .brand-banner {
+  width: 190px;
+  height: auto;
+  max-height: 92px;
+  object-fit: contain;
+}
 .brand-name {
   font-size: 15px;
   letter-spacing: -0.8px;
@@ -351,17 +353,20 @@ hr {
   display: flex;
   align-items: center;
   gap: 25px;
+  min-width: 0;
 }
 .powered {
-  font-size: 10px;
-  color: #aaa69e;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
 }
-.powered strong {
-  display: inline-block;
-  font-size: 10px;
-  letter-spacing: -0.4px;
-  color: var(--white);
-  margin-left: 4px;
+.powered img {
+  display: block;
+  width: 600px;
+  max-width: 100%;
+  max-height: 72px;
+  height: auto;
+  object-fit: contain;
 }
 .language {
   font-size: 11px;
@@ -626,6 +631,41 @@ hr {
   font-size: 11px;
   line-height: 1.35;
   pointer-events: none;
+}
+.mobile-map-shield,
+.mobile-map-toggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .mobile-map-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    display: grid;
+    place-items: center;
+    touch-action: pan-y;
+  }
+  .mobile-map-toggle {
+    display: block;
+    padding: 12px 18px;
+    border: 1px solid #d6d1c8;
+    border-radius: 999px;
+    background: #fffefb;
+    color: #20201e;
+    box-shadow: 0 2px 10px #20201e30;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .mobile-map-done {
+    position: absolute;
+    z-index: 11;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .map-zoom-hint {
+    display: none;
+  }
 }
 .discovery-map .leaflet-popup-content-wrapper {
   overflow: hidden;
@@ -1866,6 +1906,10 @@ hr {
     width: 27px;
     height: 27px;
   }
+  .site-header .brand .brand-banner {
+    width: 132px;
+    max-height: 64px;
+  }
   .brand {
     gap: 8px;
   }
@@ -2554,6 +2598,9 @@ hr {
 }
 .card-grid {
   align-items: start;
+}
+.stories-grid {
+  align-items: stretch;
 }
 
 .discovery-map .venue-cluster {

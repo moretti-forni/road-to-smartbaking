@@ -66,6 +66,8 @@ export function ListingRequestButton({ variant = 'nav' }: ListingRequestButtonPr
       const { data } = await publicHttp.post<{ id: string }>('/requests', {
         ...fields,
         website: fields.website || undefined,
+        instagram: fields.instagram || undefined,
+        ovenSerialNumber: fields.ovenSerialNumber || undefined,
         serviceAccepted: fields.serviceAccepted === 'on',
         publicationAuthorized: fields.publicationAuthorized === 'on',
         consentLanguage: i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'it',
@@ -198,8 +200,21 @@ export function ListingRequestButton({ variant = 'nav' }: ListingRequestButtonPr
                       </select>
                     </label>
                     <label>
+                      <span>{t('listingOvenSerial')}</span>
+                      <input name="ovenSerialNumber" maxLength={120} />
+                    </label>
+                    <label>
                       <span>{t('listingWebsite')}</span>
                       <input name="website" type="url" inputMode="url" placeholder="https://" />
+                    </label>
+                    <label>
+                      <span>{t('listingInstagram')}</span>
+                      <input
+                        name="instagram"
+                        type="url"
+                        inputMode="url"
+                        placeholder="https://instagram.com/"
+                      />
                     </label>
                     <label>
                       <span>{t('listingContactName')}</span>

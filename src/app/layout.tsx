@@ -5,7 +5,10 @@ import '../styles/global.css';
 export const metadata: Metadata = {
   title: 'RoadToSmartBaking',
   robots: { index: false, follow: false },
-  icons: { icon: '/moretti-arch.svg', apple: '/moretti-arch-180.png' },
+  icons: {
+    icon: { url: '/moretti-symbol.svg', type: 'image/svg+xml' },
+    apple: '/moretti-arch-180.png',
+  },
   manifest: '/manifest.webmanifest',
 };
 export const viewport: Viewport = {

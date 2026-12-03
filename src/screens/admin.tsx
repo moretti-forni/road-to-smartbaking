@@ -385,9 +385,14 @@ function Studio({ token, onSignOut }: { token: string; onSignOut: () => void }) 
     <div className={styles.shell}>
       <aside className={styles.rail}>
         <div className={styles.brand}>
-          <img src={publicPath('/moretti-arch.svg')} alt="" width="34" height="34" />
+          <img
+            src={publicPath('/brand/road-to-smartbaking-transparent.png')}
+            alt="#RoadToSmartBaking"
+            width="512"
+            height="250"
+          />
           <div>
-            RoadToSmartBaking<small>Marketing Studio</small>
+            <small>Marketing Studio</small>
           </div>
         </div>
         <nav aria-label="Studio sections">

@@ -37,6 +37,8 @@ export function RequestEditor({
         city: text('city'),
         country: text('country'),
         oven: text('oven'),
+        ovenSerialNumber: optional('ovenSerialNumber'),
+        instagram: optional('instagram'),
         website: optional('website'),
         contactName: text('contactName'),
         email: text('email'),
@@ -93,7 +95,13 @@ export function RequestEditor({
             <Field name="city" label="City" value={details.city} required />
             <Field name="country" label="Country" value={details.country} required />
             <Field name="oven" label="Moretti oven" value={details.oven} required />
+            <Field
+              name="ovenSerialNumber"
+              label="Oven serial number"
+              value={details.ovenSerialNumber}
+            />
             <Field name="website" label="Website" value={details.website} type="url" />
+            <Field name="instagram" label="Instagram" value={details.instagram} type="url" />
           </div>
         </fieldset>
         <fieldset disabled={busy || request.status === 'approved'}>

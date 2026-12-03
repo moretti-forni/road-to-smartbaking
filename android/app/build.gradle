@@ -1,5 +1,22 @@
 apply plugin: 'com.android.application'
 
+def uploadSigningProperties = [
+    'MYAPP_UPLOAD_STORE_FILE',
+    'MYAPP_UPLOAD_STORE_PASSWORD',
+    'MYAPP_UPLOAD_KEY_ALIAS',
+    'MYAPP_UPLOAD_KEY_PASSWORD',
+]
+def uploadSigning = uploadSigningProperties.collectEntries { name ->
+    [(name): providers.gradleProperty(name).orNull]
+}
+def hasUploadSigning = uploadSigning.values().any { it }
+if (hasUploadSigning) {
+    def missingProperties = uploadSigningProperties.findAll { !uploadSigning[it] }
+    if (missingProperties) {
+        throw new GradleException("Missing Android upload signing properties: ${missingProperties.join(', ')}")
+    }
+}
+
 android {
     namespace = "com.morettiforni.roadtosmartbaking"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +33,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasUploadSigning) {
+            release {
+                storeFile file(uploadSigning.MYAPP_UPLOAD_STORE_FILE)
+                storePassword uploadSigning.MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias uploadSigning.MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword uploadSigning.MYAPP_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasUploadSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

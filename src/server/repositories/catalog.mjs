@@ -15,7 +15,8 @@ const storyVisible = 'published_at <= now() AND (expires_at IS NULL OR expires_a
 const staffStoryColumns = `${storySummary}, approved_at AS "approvedAt",
   expires_at AS "expiresAt", COALESCE(${storyVisible}, false) AS visible`;
 const requestColumns = `id, business_name AS "businessName", category, address, city, country,
-  oven_model AS oven, website_url AS website, contact_name AS "contactName", contact_email AS email,
+  oven_model AS oven, oven_serial_number AS "ovenSerialNumber", instagram_url AS instagram,
+  website_url AS website, contact_name AS "contactName", contact_email AS email,
   notes, review_note AS "reviewNote", status, shop_id AS "shopId", created_at AS "createdAt"`;
 
 async function one(db, sql, params) {
@@ -67,6 +68,8 @@ function requestValues(request) {
     request.contactName,
     request.email,
     request.notes,
+    request.ovenSerialNumber ?? null,
+    request.instagram ?? null,
   ];
 }
 
@@ -75,8 +78,8 @@ export function submitRequest(db, request) {
     db,
     `INSERT INTO rtsm_requests
     (business_name, category, address, city, country, oven_model, website_url,
-      contact_name, contact_email, notes)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id, status`,
+      contact_name, contact_email, notes, oven_serial_number, instagram_url)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id, status`,
     requestValues({
       ...request,
       notes:
@@ -103,7 +106,7 @@ export function reviewRequest(db, id, { status, note, details }) {
       db,
       `UPDATE rtsm_requests SET status = $2, review_note = $3,
       (business_name, category, address, city, country, oven_model, website_url, contact_name,
-       contact_email, notes) = ($4,$5,$6,$7,$8,$9,$10,$11,$12,$13), updated_at = now()
+       contact_email, notes, oven_serial_number, instagram_url) = ($4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15), updated_at = now()
       WHERE id = $1 AND status <> 'approved' RETURNING ${requestColumns}`,
       [id, status, note, ...requestValues(details)],
     );

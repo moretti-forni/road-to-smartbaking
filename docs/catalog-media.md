@@ -62,6 +62,8 @@ The currently deployed private-data mode explicitly blocks Studio authentication
 
 The media stack's `AllowedOrigin` parameter accepts a comma-separated list. The shared bucket permits POST uploads from `https://roadtosmartbaking.com`, `https://www.roadtosmartbaking.com`, and `https://dev.d39rjisb2mzg1i.amplifyapp.com`. Keep these exact origins aligned with each Amplify branch's `RTSM_APP_ORIGIN`. CORS permits browser access; staff session authorization and signed S3 upload policies are still required.
 
+For local Studio uploads, append `http://127.0.0.1:5173` to the target media stack’s existing `AllowedOrigin` values and apply the stack update. Use that same origin in the browser and in local `RTSM_APP_ORIGIN`. S3 matches the scheme, host, and port, so `http://localhost:5173` requires a different rule.
+
 ## Registration privacy PDFs
 
 Source documents are archived under `assets/t&s/`, outside `public`. `src/features/catalog/legal-documents.mjs` maps Italian and English to immutable, content-hashed keys under `media/legal/`. Registration links open the matching privacy notice through CloudFront in a new tab; submission notes record that document URL alongside the declarations.
