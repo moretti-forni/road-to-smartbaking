@@ -74,6 +74,22 @@ export type ListingRequest = {
   createdAt: string;
 };
 
+// Keep Studio's parallel reads below the staff Lambda's reserved concurrency.
+let activeReads = 0;
+const pendingReads: (() => void)[] = [];
+async function withReadSlot<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (activeReads >= 2) await new Promise<void>((resolve) => pendingReads.push(resolve));
+  else activeReads += 1;
+  try {
+    signal?.throwIfAborted();
+    return await operation();
+  } finally {
+    const next = pendingReads.shift();
+    if (next) next();
+    else activeReads -= 1;
+  }
+}
+
 export function staffApi(identity: string) {
   if (!identity) throw new Error('Sign in required');
   const headers = {};
@@ -82,11 +98,15 @@ export function staffApi(identity: string) {
       const records: T[] = [];
       const limit = 100;
       while (true) {
-        const { data } = await publicHttp.get<{ items: T[] }>(`/admin/${path}`, {
-          headers,
-          params: { limit, offset: records.length, language },
+        const { data } = await withReadSlot(
+          () =>
+            publicHttp.get<{ items: T[] }>(`/admin/${path}`, {
+              headers,
+              params: { limit, offset: records.length, language },
+              signal,
+            }),
           signal,
-        });
+        );
         records.push(...data.items);
         if (data.items.length < limit) return records;
       }

@@ -21,6 +21,7 @@ import {
   Store,
 } from 'lucide-react';
 import Link from 'next/link';
+import { isAxiosError } from 'axios';
 import { publicHttp, usesPublicApi } from '../services/http';
 import {
   apiError,
@@ -102,13 +103,11 @@ async function loadLibrary(
   api: StaffApi,
   section: Library,
   signal: AbortSignal,
+  loadDrafts: () => Promise<(ShopDraft | StoryDraft)[]>,
 ): Promise<Record[]> {
   switch (section) {
     case 'shops': {
-      const [live, drafts] = await Promise.all([
-        api.list<Shop>('shops', signal),
-        api.list<ShopDraft | StoryDraft>('drafts', signal),
-      ]);
+      const [live, drafts] = await Promise.all([api.list<Shop>('shops', signal), loadDrafts()]);
       const records = new Map(live.map((shop) => [shop.slug, shop]));
       for (const draft of drafts) {
         if (draft.kind !== 'shop') continue;
@@ -134,7 +133,7 @@ async function loadLibrary(
       const [italian, english, drafts] = await Promise.all([
         api.list<Story>('stories', signal, 'it'),
         api.list<Story>('stories', signal, 'en'),
-        api.list<ShopDraft | StoryDraft>('drafts', signal),
+        loadDrafts(),
       ]);
       for (const story of [...italian, ...english]) {
         const group = groups.get(story.slug) ?? { slug: story.slug, versions: [] };
@@ -166,7 +165,21 @@ export function meta() {
 
 export default function Admin() {
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: (count, error) =>
+              count < 2 &&
+              isAxiosError(error) &&
+              (error.response?.status === 503 ||
+                error.response?.status === 429 ||
+                error.code === 'ECONNABORTED'),
+            retryDelay: (attempt) => Math.min(500 * 2 ** attempt, 2000),
+            staleTime: 30000,
+          },
+        },
+      }),
   );
   const [token, setToken] = useState('');
   const [signingIn, setSigningIn] = useState(false);
@@ -290,13 +303,21 @@ function Studio({ token, onSignOut }: { token: string; onSignOut: () => void }) 
   const [shops, stories, requests] = useQueries({
     queries: sections.map(({ key }) => ({
       queryKey: ['studio', key],
-      queryFn: ({ signal }: { signal: AbortSignal }) => loadLibrary(api, key, signal),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        loadLibrary(api, key, signal, () =>
+          client.fetchQuery({
+            queryKey: ['studio', 'drafts'],
+            queryFn: ({ signal: draftSignal }) =>
+              api.list<ShopDraft | StoryDraft>('drafts', draftSignal),
+          }),
+        ),
       enabled: section === 'overview' || section === key,
     })),
   });
   const list = section === 'stories' ? stories : section === 'requests' ? requests : shops;
   const dashboardQueries = [shops, stories, requests];
   const dashboardError = dashboardQueries.find((query) => query.isError);
+  const dashboardHasData = dashboardQueries.every((query) => query.data !== undefined);
 
   const save: Save = async (operation, message) => {
     if (busy) return;
@@ -421,7 +442,7 @@ function Studio({ token, onSignOut }: { token: string; onSignOut: () => void }) 
           </p>
         )}
         {section === 'overview' ? (
-          dashboardError ? (
+          dashboardError && !dashboardHasData ? (
             <div className={styles.panel} role="alert">
               <p>{apiError(dashboardError.error)}</p>
               <button
@@ -431,8 +452,13 @@ function Studio({ token, onSignOut }: { token: string; onSignOut: () => void }) 
                 Retry dashboard
               </button>
             </div>
-          ) : dashboardQueries.every((query) => query.isSuccess) ? (
+          ) : dashboardHasData ? (
             <>
+              {dashboardError && (
+                <p className={styles.error} role="status">
+                  Showing the last loaded data. Refresh failed; try again.
+                </p>
+              )}
               <Dashboard
                 shops={
                   shops.data?.flatMap((record) =>

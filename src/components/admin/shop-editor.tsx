@@ -343,7 +343,7 @@ export function ShopEditor({
                       await api.write<Shop>(
                         'post',
                         `shops/${encodeURIComponent(shop.slug)}/suspend`,
-                        undefined,
+                        {},
                       );
                       setPublished(false);
                     }, 'Shop unpublished.')

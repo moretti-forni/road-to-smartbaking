@@ -69,7 +69,7 @@
     "StaffFunction": {
       "Type": "AWS::Lambda::Function",
       "Properties": {
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs24.x",
         "Handler": "index.handler",
         "MemorySize": 256,
         "Timeout": 30,

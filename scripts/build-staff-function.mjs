@@ -7,9 +7,8 @@ await build({
   outfile: 'build/staff-function/index.js',
   bundle: true,
   platform: 'node',
-  target: 'node22',
+  target: 'node24',
   format: 'cjs',
-  minify: true,
 });
 execFileSync('zip', ['-j', '-q', '../staff-function.zip', 'index.js'], {
   cwd: 'build/staff-function',
