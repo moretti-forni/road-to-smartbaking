@@ -8,7 +8,7 @@ There is no Function URL, API Gateway, raw SQL endpoint, or public database ingr
 
 - Amplify app: `d39rjisb2mzg1i`, `road-to-smartbaking`, `eu-west-1`.
 - Stack: `road-to-smartbaking-data-dev`, template `deploy/amplify-data-access.json`.
-- Lambda: `road-to-smartbaking-data-dev`, Node 22, 256 MB, 20-second timeout.
+- Lambda: `road-to-smartbaking-data-dev`, Node 24, 256 MB, 20-second timeout.
 - Lambda execution role: `rtsm-private-data-dev`.
 - SSR compute role: `rtsm-amplify-ssr-main`, restricted to Lambda Invoke.
 - Hosting service role: `rtsm-amplify-hosting-service`, for Amplify logging. This role does not provision other application backends.

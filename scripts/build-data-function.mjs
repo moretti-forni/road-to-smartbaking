@@ -7,9 +7,8 @@ await build({
   outfile: 'build/data-function/index.js',
   bundle: true,
   platform: 'node',
-  target: 'node22',
+  target: 'node24',
   format: 'cjs',
-  minify: true,
 });
 execFileSync('zip', ['-j', '-q', '../data-function.zip', 'index.js'], {
   cwd: 'build/data-function',

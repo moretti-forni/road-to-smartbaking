@@ -98,7 +98,7 @@
         "FunctionName": {
           "Fn::Sub": "road-to-smartbaking-data-${DeploymentEnvironment}"
         },
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs24.x",
         "Handler": "index.handler",
         "Role": {
           "Fn::GetAtt": ["DataRole", "Arn"]
