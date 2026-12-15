@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowUpRight, MapPin, Navigation } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Route } from './+types/restaurant';
 import { shopImage } from '../data/restaurants';
-import { resolveOvens } from '../data/ovens';
 import { RestaurantCard, SaveButton } from '../components/cards';
 import { ShareButton } from '../components/share';
 
@@ -49,8 +48,6 @@ function Detail({
   const description = restaurant.description[descriptionLanguage];
   const { t } = useTranslation();
   const { data: related = [] } = useShops();
-  const ovenModels = resolveOvens(restaurant.oven);
-  const ovenUrl = ovenModels.find((model) => model.productUrl)?.productUrl;
   return (
     <main id="main">
       <section className="container venue-header">
@@ -137,41 +134,6 @@ function Detail({
           </p>
           {description && descriptionLanguage !== locale && (
             <p className="small-note">IT · {t('originalItalian')}</p>
-          )}
-          {restaurant.oven && (
-            <div className="oven-panel">
-              <div className="oven-panel-copy">
-                <img
-                  className="oven-brand"
-                  src="/moretti-symbol.svg"
-                  alt="Moretti Forni"
-                  width="40"
-                  height="40"
-                />
-                <span className="eyebrow">{t('oven')}</span>
-                <h3>{restaurant.oven}</h3>
-                <p>{t('ovenText')}</p>
-                {ovenUrl && (
-                  <a className="text-link" href={ovenUrl} target="_blank" rel="noreferrer">
-                    {t('exploreOven')}
-                    <ArrowUpRight size={16} />
-                  </a>
-                )}
-              </div>
-              <div className="oven-visuals" aria-label={restaurant.oven}>
-                {ovenModels.map((model, index) =>
-                  model.image ? (
-                    <span className="oven-visual" key={`${model.name}-${index}`}>
-                      <img src={model.image} alt={`${model.name} · Moretti Forni`} />
-                    </span>
-                  ) : (
-                    <span className="oven-visual-fallback" key={`${model.name}-${index}`}>
-                      {model.name}
-                    </span>
-                  ),
-                )}
-              </div>
-            </div>
           )}
         </div>
       </div>

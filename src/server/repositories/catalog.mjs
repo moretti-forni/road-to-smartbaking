@@ -1,12 +1,12 @@
 import { consentRecord } from '../../features/catalog/registration-consent.mjs';
 const publicShop = `slug, name, category, address, city, country, latitude, longitude,
-  description_it AS "descriptionIt", description_en AS "descriptionEn", oven_model AS oven,
+  description_it AS "descriptionIt", description_en AS "descriptionEn",
   website_url AS website, image_url AS "imageUrl", image_alt_it AS "imageAltIt",
   image_alt_en AS "imageAltEn", frontend_source->>'mapsUrl' AS "mapsUrl",
   frontend_source->>'locationNote' AS "locationNote",
   frontend_source->>'coordinatePrecision' AS "coordinatePrecision"`;
 const shopVisible = 'published_at <= now() AND suspended_at IS NULL';
-const shopColumns = `id, ${publicShop}, verified_at AS "verifiedAt", approved_at AS "approvedAt",
+const shopColumns = `id, ${publicShop}, oven_model AS oven, verified_at AS "verifiedAt", approved_at AS "approvedAt",
   published_at AS "publishedAt", suspended_at AS "suspendedAt", COALESCE(${shopVisible}, false) AS visible`;
 const storySummary = `slug, language, title, summary, category, cover_image_url AS "coverImageUrl",
   cover_image_alt AS "coverImageAlt", source_url AS "sourceUrl", published_at AS "publishedAt",

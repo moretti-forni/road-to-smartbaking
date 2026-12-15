@@ -13,7 +13,6 @@ export const restaurantSchema = z.object({
   website: z.string().url().optional(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  oven: z.string(),
   mapsUrl: z.string().url(),
   locationStatus: z.string(),
   locationNote: z.string(),
@@ -45,7 +44,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/01_2024_roadtosmartbaking_fico-singapore.jpg',
       lat: 1.3105013,
       lng: 103.9462366,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=FICO%201300%20East%20Coast%20Parkway%20Singapore%20468964',
       locationStatus: 'Exact web address',
@@ -65,7 +63,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/01_2025_roadtosmartbaking_sorellina_joe-cicale.jpg',
       lat: 39.9667237,
       lng: -75.1600903,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Sorellina%20699%20N%20Broad%20St%20Philadelphia%20PA%2019123',
       locationStatus: 'Exact web address',
@@ -85,7 +82,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_10-9_Vinarte_1.jpg',
       lat: 40.3631001,
       lng: 15.0002008,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Vinarte%20Lungomare%20San%20Marco%2096%20Agropoli',
       locationStatus: 'Exact web address',
@@ -106,7 +102,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_90-seconds_1.jpg',
       lat: 22.5431,
       lng: 114.0579,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=90%20Seconds%20Coco%20Park%20268%20Fuhua%203rd%20Road%20Shenzhen',
       locationStatus: 'Exact web address',
@@ -126,7 +121,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_a-puteca_1.jpg',
       lat: 43.7706433,
       lng: 11.2719903,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=A%20Puteca%20Via%20Vincenzo%20Gioberti%20170%20Firenze',
       locationStatus: 'Exact web address',
@@ -146,7 +140,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Brunda_1.jpg',
       lat: 40.6398528,
       lng: 17.9432,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Brunda%20Pizzeria%20Piazza%20Dante%208%20Brindisi',
       locationStatus: 'Exact web address',
@@ -166,7 +159,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_CapVin_1.jpg',
       lat: 52.3676,
       lng: 4.9041,
-      oven: 'Neapolis',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=CapVin%20Amsterdam',
       locationStatus: 'Location not confirmed',
       locationNote: 'No reliable current Amsterdam street address found during web research.',
@@ -185,7 +177,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Carlo-Fiamma_1.jpg',
       lat: 40.634,
       lng: 14.6027,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Carlo%20Fiamma%20Pizza%20e%20Cantina%20Largo%20della%20Zecca%203%20Amalfi',
       locationStatus: 'Exact web address',
@@ -206,7 +197,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Cavalese_1.jpg',
       lat: -6.1452232,
       lng: 106.876873,
-      oven: 'Neapolis · serieP',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pizzeria%20Cavalese%20Jakarta',
       locationStatus: 'Multiple locations',
       locationNote: 'The brand has multiple Jakarta-area branches; this is the Sunter branch.',
@@ -226,7 +216,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_desdott_1.jpg',
       lat: 45.4595891,
       lng: 9.181337,
-      oven: 'serieT',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Desdott%20Milano',
       locationStatus: 'Needs verification',
       locationNote:
@@ -247,7 +236,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Elysium_1.jpg',
       lat: 41.8953167,
       lng: 12.4750734,
-      oven: 'Neapolis · serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Elysium%20Roma%20Pizza%20Cocktails%20Via%20del%20Monte%20della%20Farina%2023%20Rome',
       locationStatus: 'Exact web address',
@@ -267,7 +255,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Mamma-Pizzza_1.jpg',
       lat: 28.1481507,
       lng: -15.4306564,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Mamma%20Pizza%20Calle%20Ferreras%202%20Las%20Palmas',
       locationStatus: 'Exact web address',
@@ -287,7 +274,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Matteo-Grandi_1.jpg',
       lat: 45.5480413,
       lng: 11.5463961,
-      oven: 'serieX',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Pizza%20dei%20Signori%20Contra%20delle%20Morette%205a%20Vicenza',
       locationStatus: 'Exact web address',
@@ -307,7 +293,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_nNea-Pizza_1.jpg',
       lat: 52.3694421,
       lng: 4.8703926,
-      oven: 'Neapolis · serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=nNea%20Pizza%20Bilderdijkstraat%2092H%20Amsterdam',
       locationStatus: 'Exact web address',
@@ -327,7 +312,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Paglià_1.jpg',
       lat: 42.8422,
       lng: 13.7396,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Paglia%20Pizza%20e%20Fichi%20Via%20Celso%20Ulpiani%2012%20Pagliare%20del%20Tronto',
       locationStatus: 'Exact web address',
@@ -347,7 +331,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Sileo_1_Alternativa.jpg',
       lat: 44.3409761,
       lng: 8.0603641,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Pizzeria%20Sileo%20Via%20Nazionale%2054%20Nucetto',
       locationStatus: 'Exact web address',
@@ -367,7 +350,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_the-italian-cousins_01.jpg',
       lat: 59.3415477,
       lng: 18.0449762,
-      oven: 'serieS · iDeck · serieS · Link',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=The%20Italian%20Cousins%20Odengatan%2078%20Stockholm',
       locationStatus: 'Multiple locations',
@@ -387,7 +369,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Triticum_1.jpg',
       lat: 46.0110211,
       lng: 8.9543209,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Triticum%20Viale%20Stefano%20Franscini%2027%20Lugano',
       locationStatus: 'Exact web address',
@@ -407,7 +388,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2024_roadtosmartbaking_Valerio-Barralis_1.jpg',
       lat: 45.4661336,
       lng: 8.8636293,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Valerio%20Barralis%20Pastry%20Academy%20Corso%20Europa%2078%20Magenta',
       locationStatus: 'Exact web address',
@@ -427,7 +407,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_cafe-grensen_1.jpg',
       lat: 59.9135826,
       lng: 10.7435747,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Cafe%20Grensen%20Grensen%208%20Oslo',
       locationStatus: 'Exact web address',
@@ -447,7 +426,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_Campana_1.jpg',
       lat: 39.5964,
       lng: 16.5189,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Campana%20Pizza%20in%20Teglia%20Via%20Nazionale%20Corigliano%20Calabro',
       locationStatus: 'Conflicting listings',
@@ -467,7 +445,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_Casa-Tobago_1.jpg',
       lat: 45.4479309,
       lng: 9.2103969,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Casa%20Tobago%20Viale%20Umbria%20120%20Milano',
       locationStatus: 'Exact web address',
@@ -487,7 +464,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_Cheese-farm_1.jpg',
       lat: 41.6935166,
       lng: 44.8015352,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Cheesefarm%207%20Liberty%20Square%20Tbilisi',
       locationStatus: 'Exact web address',
@@ -507,7 +483,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_Impasto_1.jpg',
       lat: 40.6868608,
       lng: -73.9664537,
-      oven: 'serieP · serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Impasto%20373%20Waverly%20Avenue%20Brooklyn%20NY',
       locationStatus: 'Exact web address',
@@ -527,7 +502,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_maiori-pizzeria_01.jpg',
       lat: -26.4836,
       lng: 153.0707,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Maiori%20Pizzeria%209%20Koel%20Circuit%20Peregian%20Springs',
       locationStatus: 'Exact web address',
@@ -547,7 +521,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_Ultra.jpg',
       lat: 45.4542958,
       lng: 9.2063109,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Ultra%20Milano%20Via%20Pier%20Lombardo%201',
       locationStatus: 'Exact web address',
@@ -567,7 +540,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2025_roadtosmartbaking_Zia-Restaurant_1.jpg',
       lat: 41.8868681,
       lng: 12.4682418,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Zia%20Restaurant%20Via%20Goffredo%20Mameli%2045%20Rome',
       locationStatus: 'Exact web address',
@@ -587,7 +559,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_22kPizza_01.jpg',
       lat: 48.3131518,
       lng: 14.2991375,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=22K%20Pizza%20Peter-Behrens-Platz%203%20Linz',
       locationStatus: 'Exact web address',
@@ -607,7 +578,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Andrea-Serra_1.jpg',
       lat: 44.4052438,
       lng: 8.9356529,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Bedin%20dal%201862%20Piazza%20Dante%20Genova',
       locationStatus: 'Needs verification',
@@ -627,7 +597,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Azzurra_1.jpg',
       lat: 36.724,
       lng: 27.685,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Azzurra%20Yaghane%20Sokak%20Eski%20Datca',
       locationStatus: 'Conflicting listings',
@@ -647,7 +616,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_BellaNapoliRiga_1.jpg',
       lat: 56.9536382,
       lng: 24.1214278,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Bella%20Napoli%20Terbatas%2014%20Riga',
       locationStatus: 'Exact web address',
@@ -667,7 +635,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Bianca_1.jpg',
       lat: 34.0415776,
       lng: -118.2360657,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Bianca%20Sicilian%20Trattoria%201200%20E%205th%20St%20Los%20Angeles',
       locationStatus: 'Exact web address',
@@ -687,7 +654,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Casa-50_1.jpg',
       lat: 41.9123227,
       lng: 12.4986734,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Casa%20Cinquanta%20Via%20Velletri%2022%20Roma',
       locationStatus: 'Exact web address',
@@ -708,7 +674,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_DeRoma_1.jpg',
       lat: 41.9025169,
       lng: 12.4826544,
-      oven: 'Neapolis',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=DeRoma%20Roma',
       locationStatus: 'Multiple locations',
       locationNote: 'Multiple official Rome locations.',
@@ -728,7 +693,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Glorypop_1.jpg',
       lat: 45.4703772,
       lng: 9.1511393,
-      oven: 'serieS',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Glory%20Pop%20Milano',
       locationStatus: 'Multiple locations',
       locationNote: 'Multiple official Milan locations.',
@@ -747,7 +711,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Imperfetto_1.jpg',
       lat: 48.8791955,
       lng: 2.2414931,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Imperfetto%20Pizzeria%20Napoletana%2014%20Boulevard%20Richard%20Wallace%20Puteaux',
       locationStatus: 'Exact web address',
@@ -767,7 +730,6 @@ export const restaurants: Restaurant[] = z
       image: "/shops/2026_roadtosmartbaking_L'Industrie_1.jpg",
       lat: 40.7116097,
       lng: -73.9578261,
-      oven: 'serieS',
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=L'Industrie%20Pizzeria%20254%20S%202nd%20St%20Brooklyn",
       locationStatus: 'Multiple locations',
@@ -787,7 +749,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Panificio-San-Giuseppe_IG_01.jpg',
       lat: 37.5653836,
       lng: 15.0037617,
-      oven: 'Neapolis · serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Panificio%20San%20Giuseppe%20Via%20Armando%20Diaz%2044%20Catania',
       locationStatus: 'Exact web address',
@@ -807,7 +768,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Romanaccia_IG_01.jpg',
       lat: 34.0988977,
       lng: -118.3294161,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Romanaccia%201550%20N%20Cahuenga%20Blvd%20Hollywood',
       locationStatus: 'Exact web address',
@@ -827,7 +787,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Saccharum_1.jpg',
       lat: 38.0436082,
       lng: 13.557654,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Saccharum%20Via%20Marina%20della%20Bruca%201%20Altavilla%20Milicia',
       locationStatus: 'Exact web address',
@@ -847,7 +806,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Salentu_1.jpg',
       lat: 50.138178,
       lng: 8.446809,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Salentu%20Altkonigstrasse%2032%20Kelkheim',
       locationStatus: 'Exact web address',
@@ -867,7 +825,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_TrizzaPizza_1.jpg',
       lat: 45.2397423,
       lng: 19.8379034,
-      oven: 'Neapolis',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Trizza%20Pizza%20Narodnog%20Fronta%2021B%20Novi%20Sad',
       locationStatus: 'Exact web address',
@@ -887,7 +844,6 @@ export const restaurants: Restaurant[] = z
       image: '/shops/2026_roadtosmartbaking_Zio-Rigo_1.jpg',
       lat: 54.7006092,
       lng: 25.2724424,
-      oven: 'serieS',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Zio%20Rigo%20Satrijos%201%20Vilnius',
       locationStatus: 'Exact web address',

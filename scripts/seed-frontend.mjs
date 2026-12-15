@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
+import seedOvens from './seed-ovens.json' with { type: 'json' };
 import { restaurants, restaurantSchema } from '../src/data/restaurants.ts';
 
 if (process.env.RTSM_DB_SCHEMA)
@@ -35,7 +36,7 @@ try {
   let shopsAdded = 0;
   let storiesAdded = 0;
   for (const fixture of restaurants) {
-    const shop = restaurantSchema.parse(fixture);
+    const shop = { ...restaurantSchema.parse(fixture), oven: seedOvens[fixture.id] ?? null };
     const country = shop.address.startsWith('Location lookup: Amsterdam')
       ? 'Netherlands'
       : shop.address.startsWith('1300 East Coast Parkway, Singapore')

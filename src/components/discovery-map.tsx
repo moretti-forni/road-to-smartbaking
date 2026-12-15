@@ -18,7 +18,6 @@ import { ArrowUpRight, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'next/navigation';
 import { shopImage, type Restaurant } from '../data/restaurants';
-import { resolveOvens } from '../data/ovens';
 import type { Bounds } from '../services/discovery';
 import { mediaPath } from '../utils/media-path';
 import { publicPath } from '../utils/public-path';
@@ -316,7 +315,6 @@ function VenueMarkers(props: Props & { locale: string }) {
           );
         }
         const restaurant = group[0];
-        const ovenModels = resolveOvens(restaurant.oven).filter((model) => model.logo);
         const color = categoryColors[restaurant.kind] ?? '#a8a39a';
         return (
           <CircleMarker
@@ -343,13 +341,6 @@ function VenueMarkers(props: Props & { locale: string }) {
                   <span className="map-place-card-type">{t(restaurant.kind)}</span>
                   <div className="map-place-card-heading">
                     <h3>{restaurant.name}</h3>
-                    {ovenModels.length > 0 && (
-                      <span className="map-place-card-ovens" aria-label={restaurant.oven}>
-                        {ovenModels.map((model) => (
-                          <img key={model.name} src={model.logo} alt="" aria-hidden="true" />
-                        ))}
-                      </span>
-                    )}
                   </div>
                   <p className="map-place-card-location">
                     <MapPin size={14} aria-hidden="true" />

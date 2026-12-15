@@ -26,6 +26,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 describe('Amplify IAM data transport', () => {
+  it('removes private oven fields from older shop list and detail responses', async () => {
+    const shop = { slug: 'fico', oven: 'serieS', ovenFamily: 'S', oven_model: 'S' };
+    send
+      .mockResolvedValueOnce(reply(200, { items: [shop] }))
+      .mockResolvedValueOnce(reply(200, shop));
+    const list = await serveApi(new Request('https://app.test/api/v1/shops?limit=1'));
+    const detail = await serveApi(new Request('https://app.test/api/v1/shops/fico'));
+    expect(await list.json()).toEqual({ items: [{ slug: 'fico' }] });
+    expect(await detail.json()).toEqual({ slug: 'fico' });
+  });
   it('forwards public requests and preserves status without opening PostgreSQL', async () => {
     send.mockResolvedValue(reply(201, { id: 'receipt' }));
     const response = await serveApi(

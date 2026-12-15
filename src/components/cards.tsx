@@ -8,7 +8,6 @@ import { ArrowUpRight, Clock3, Heart, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { imageUrl, storyCategory, type StorySummary } from '../data/story-index';
 import { shopImage, type Restaurant } from '../data/restaurants';
-import { resolveOvens } from '../data/ovens';
 import { useSaved } from './providers';
 import styles from './cards.module.css';
 
@@ -86,7 +85,6 @@ export function RestaurantCard({
           </span>
         </div>
         <h3 title={restaurant.name}>{restaurant.name}</h3>
-        {restaurant.oven && <OvenModels oven={restaurant.oven} />}
         <a
           className={styles.location}
           href={restaurant.mapsUrl}
@@ -109,29 +107,6 @@ export function RestaurantCard({
         </a>
       </div>
     </article>
-  );
-}
-function OvenModels({ oven }: { oven: string }) {
-  const models = resolveOvens(oven);
-  return (
-    <span className={styles.ovenModels} aria-label={oven}>
-      {models.map((model, index) =>
-        model.image || model.logo ? (
-          <span className={styles.ovenModel} key={`${model.name}-${index}`} title={model.name}>
-            {model.image && (
-              <img className={styles.ovenDetail} src={model.image} alt="" aria-hidden="true" />
-            )}
-            {model.logo && (
-              <img className={styles.ovenLogo} src={model.logo} alt="" aria-hidden="true" />
-            )}
-          </span>
-        ) : (
-          <span className={styles.ovenFallback} key={`${model.name}-${index}`} title={model.name}>
-            {model.name}
-          </span>
-        ),
-      )}
-    </span>
   );
 }
 export function StoryCard({ story }: { story: StorySummary }) {

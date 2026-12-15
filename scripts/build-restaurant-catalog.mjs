@@ -123,6 +123,16 @@ for (const restaurant of restaurants) {
   );
 }
 
+const seedOvens = {};
+const publicRestaurants = restaurants.map(({ oven, ...shop }) => {
+  seedOvens[shop.id] = oven;
+  return shop;
+});
+fs.writeFileSync(
+  path.join(root, 'scripts', 'seed-ovens.json'),
+  JSON.stringify(seedOvens, null, 2) + '\n',
+);
+
 const source = `import { z } from 'zod';
 
 export const restaurantSchema = z.object({
@@ -134,7 +144,6 @@ export const restaurantSchema = z.object({
   image: z.string(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  oven: z.string(),
   mapsUrl: z.string().url(),
   locationStatus: z.string(),
   locationNote: z.string(),
@@ -144,7 +153,7 @@ export const restaurantSchema = z.object({
 
 export type Restaurant = z.infer<typeof restaurantSchema>;
 
-export const restaurants: Restaurant[] = ${JSON.stringify(restaurants, null, 2)};
+export const restaurants: Restaurant[] = ${JSON.stringify(publicRestaurants, null, 2)};
 `;
 
 fs.writeFileSync(outputPath, source, 'utf8');

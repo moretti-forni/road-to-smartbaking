@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import sharp from 'sharp';
+import seedOvens from '../seed-ovens.json' with { type: 'json' };
 import { restaurants, restaurantSchema, shopImage } from '../../src/data/restaurants.ts';
 import { stories } from '../../src/data/content.ts';
 import { imageUrl } from '../../src/data/story-index.ts';
@@ -28,7 +29,7 @@ export async function prepareCatalog() {
   const images = new Set(files);
   const paths = new Set();
   const shops = restaurants.map((record) => {
-    const shop = restaurantSchema.parse(record);
+    const shop = { ...restaurantSchema.parse(record), oven: seedOvens[record.id] ?? null };
     if (!shop.id || !shop.name.trim() || !shop.description.it.trim() || !shop.description.en.trim())
       throw new Error(`Incomplete shop: ${shop.id}`);
     const country = shop.address.startsWith('Location lookup: Amsterdam')

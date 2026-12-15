@@ -8,7 +8,6 @@ export type Shop = {
   category: Restaurant['kind'];
   latitude: number;
   longitude: number;
-  oven: string | null;
   imageUrl: string | null;
   imageAltIt: string | null;
   imageAltEn: string | null;
@@ -37,7 +36,6 @@ export function shopRecord(shop: Shop): Restaurant {
     kind: shop.category,
     lat: shop.latitude,
     lng: shop.longitude,
-    oven: shop.oven ?? '',
     image: shop.imageUrl ?? '',
     imageAlt: { it: shop.imageAltIt, en: shop.imageAltEn },
     website: shop.website ?? undefined,

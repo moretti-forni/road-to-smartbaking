@@ -4,7 +4,17 @@ import { ApiError } from '../services/errors.mjs';
 const responseSchema = z.object({ status: z.number().int().min(200).max(599), body: z.unknown() });
 let client;
 export async function invokeDataApi(input, transport) {
-  return invokeFunction(process.env.RTSM_DATA_FUNCTION_ARN, input, transport);
+  const result = await invokeFunction(process.env.RTSM_DATA_FUNCTION_ARN, input, transport);
+  // The private data Lambda can be deployed independently of the website.
+  if (result.status === 200 && /^\/api\/v1\/shops(?:[/?]|$)/.test(input.url)) {
+    const shops = result.body?.items ?? [result.body];
+    for (const shop of shops) {
+      for (const key of Object.keys(shop)) {
+        if (/^oven/i.test(key)) delete shop[key];
+      }
+    }
+  }
+  return result;
 }
 export async function invokeStaffApi(input, transport) {
   return invokeFunction(process.env.RTSM_STAFF_FUNCTION_ARN, input, transport);
