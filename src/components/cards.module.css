@@ -58,9 +58,13 @@
   text-transform: none;
 }
 .body {
-  position: relative;
-  min-height: 136px;
+  display: grid;
+  height: 132px;
+  grid-template-rows: 30px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) fit-content(44%);
+  column-gap: 12px;
   padding: 18px 22px 16px;
+  overflow-wrap: anywhere;
 }
 .metadata {
   display: flex;
@@ -83,8 +87,13 @@
   gap: 5px;
 }
 .body h3 {
+  display: -webkit-box;
+  line-height: 1.2;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   font-family: var(--display);
-  max-width: calc(100% - 118px);
+  grid-column: 1;
   font-size: 28px;
   margin: 0;
   font-weight: 700;
@@ -95,8 +104,11 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  max-width: calc(100% - 145px);
-  margin-top: 13px;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  min-width: 0;
+  min-height: 44px;
   padding: 0;
   color: #d5d0c7;
   background: transparent;
@@ -104,6 +116,7 @@
 }
 .locationDetails {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
   min-width: 0;
 }
@@ -112,10 +125,10 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  line-height: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+.locationText > svg {
+  flex-shrink: 0;
 }
 .distance {
   color: #aaa59b;
@@ -260,18 +273,6 @@
   }
   .story p {
     min-height: 5.25em;
-  }
-  .body {
-    min-height: 174px;
-  }
-  .body h3 {
-    display: -webkit-box;
-    height: 2.4em;
-    line-height: 1.2;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
   }
 }
 @media (max-width: 760px) {
