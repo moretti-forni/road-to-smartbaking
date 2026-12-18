@@ -30,6 +30,9 @@ import { useShops } from '../services/catalog';
 
 const DiscoveryMap = lazy(() => import('../components/discovery-map'));
 const venueKinds = ['pizza', 'restaurant', 'qsr', 'bakery', 'hotel'] as const;
+function selectionFor(kind: string) {
+  return new Set<string>(kind === 'all' ? venueKinds : kind.split(','));
+}
 export function meta() {
   return [
     { title: 'Esplora · RoadToSmartBaking' },
@@ -44,6 +47,7 @@ export default function Explore() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const query = parseQuery(params);
+  const selectedKinds = selectionFor(query.kind);
   const [hydrated, setHydrated] = useState(false);
   const [selected, setSelected] = useState<string>();
   const [locationStatus, setLocationStatus] = useState('');
@@ -133,13 +137,12 @@ export default function Explore() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        const selected = (next.get('kind') ?? '').split(',').filter(Boolean);
-        const kinds = selected.includes(kind)
-          ? selected.filter((item) => item !== kind)
-          : [...selected, kind];
-        const value = venueKinds.filter((item) => kinds.includes(item)).join(',');
-        if (value) next.set('kind', value);
-        else next.delete('kind');
+        const currentKind = parseQuery(next).kind;
+        const selected = selectionFor(currentKind);
+        if (selected.has(kind)) selected.delete(kind);
+        else selected.add(kind);
+        if (selected.size === 0 || selected.size === venueKinds.length) next.delete('kind');
+        else next.set('kind', venueKinds.filter((item) => selected.has(item)).join(','));
         return next;
       },
       { preventScrollReset: true },
@@ -327,8 +330,8 @@ export default function Explore() {
               <button
                 key={kind}
                 type="button"
-                className={`pill category-${kind} ${query.kind.split(',').includes(kind) ? 'active' : ''}`}
-                aria-pressed={query.kind.split(',').includes(kind)}
+                className={`pill category-${kind} ${selectedKinds.has(kind) ? 'active' : ''}`}
+                aria-pressed={selectedKinds.has(kind)}
                 onClick={() => toggleKind(kind)}
               >
                 <CategoryIcon kind={kind} />
@@ -387,8 +390,8 @@ export default function Explore() {
               <button
                 key={kind}
                 type="button"
-                className={`pill category-${kind} ${query.kind.split(',').includes(kind) ? 'active' : ''}`}
-                aria-pressed={query.kind.split(',').includes(kind)}
+                className={`pill category-${kind} ${selectedKinds.has(kind) ? 'active' : ''}`}
+                aria-pressed={selectedKinds.has(kind)}
                 onClick={() => toggleKind(kind)}
               >
                 <CategoryIcon kind={kind} />

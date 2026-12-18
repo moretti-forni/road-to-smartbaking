@@ -136,7 +136,15 @@ test('category selections combine, image failures collapse, and reports stay att
   await page.goto('/en');
   const toolbar = page.locator('.search-toolbar');
   await expect(toolbar.getByRole('button', { name: 'All places', exact: true })).toHaveCount(0);
-  await toolbar.getByRole('button', { name: 'Pizzerias', exact: true }).click();
+  await expect(toolbar.locator('.pill.active[aria-pressed="true"]')).toHaveCount(5);
+  await expect(page.locator('.location-filters .pill.active[aria-pressed="true"]')).toHaveCount(5);
+  for (const kind of ['restaurant', 'qsr', 'hotel', 'bakery']) {
+    await toolbar.locator('.category-' + kind).click();
+    await expect(page.locator('.location-filters .category-' + kind)).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  }
   await toolbar.getByRole('button', { name: 'Bakery', exact: true }).click();
   await expect(toolbar.getByRole('button', { name: 'Pizzerias', exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -312,12 +320,8 @@ test('mobile footer is compact and floating shop action opens registration', asy
 test('map searches automatically after zoom and drag without popup or history side effects', async ({
   page,
 }, testInfo) => {
-  await page.goto('/it');
+  await page.goto('/it?kind=pizza');
   await expect(page.locator('.leaflet-container')).toBeVisible();
-  await page
-    .locator('.search-toolbar')
-    .getByRole('button', { name: 'Pizzerie', exact: true })
-    .click();
   const historyLength = await page.evaluate(() => history.length);
   await expect(page.locator('.map-search')).toHaveCount(0);
   if (testInfo.project.name === 'mobile') {
@@ -412,7 +416,7 @@ test('search and category removal stay synchronized between map controls and ven
     .click();
   await expect(
     page.locator('.search-toolbar').getByRole('button', { name: 'Pizzerie', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'false');
+  ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#places article')).toHaveCount(publishedRestaurants.length);
   await search.fill('FICO');
   await search.press('Enter');
