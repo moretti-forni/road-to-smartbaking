@@ -17,6 +17,7 @@ export type Shop = {
   descriptionEn: string | null;
   oven: string | null;
   website: string | null;
+  hasPage?: boolean;
   imageUrl: string | null;
   imageAltIt: string | null;
   imageAltEn: string | null;

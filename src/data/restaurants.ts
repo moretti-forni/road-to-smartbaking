@@ -9,6 +9,7 @@ export const restaurantSchema = z.object({
   address: z.string(),
   kind: z.enum(['pizza', 'restaurant', 'qsr', 'bakery', 'hotel', 'other']),
   image: z.string(),
+  hasPage: z.boolean().optional(),
   imageAlt: z.object({ it: z.string().nullable(), en: z.string().nullable() }).optional(),
   website: z.string().url().optional(),
   lat: z.number().min(-90).max(90),

@@ -354,13 +354,15 @@ function VenueMarkers(props: Props & { locale: string }) {
                       {t('directions')}
                       <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
-                    <a
-                      href={publicPath(`/${props.locale}/restaurants/${restaurant.id}`)}
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      {t('view')}
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </a>
+                    {restaurant.hasPage !== false && (
+                      <a
+                        href={publicPath(`/${props.locale}/restaurants/${restaurant.id}`)}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        {t('view')}
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </article>

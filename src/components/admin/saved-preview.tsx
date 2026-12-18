@@ -64,11 +64,13 @@ export function SavedPreview({ snapshot, onClose }: { snapshot: Snapshot; onClos
         {shop && (
           <>
             <p>
+              {shop.hasPage === false ? 'Directions only' : 'Dedicated page and directions'}
+              <br />
               {shop.address} · {shop.city} · {shop.country}
             </p>
-            <p>{description}</p>
+            {shop.hasPage !== false && <p>{description}</p>}
             {shop.oven && <p>{shop.oven}</p>}
-            {shop.website && (
+            {shop.hasPage !== false && shop.website && (
               <p>
                 <a href={shop.website} target="_blank" rel="noreferrer">
                   Website ↗
@@ -83,21 +85,9 @@ export function SavedPreview({ snapshot, onClose }: { snapshot: Snapshot; onClos
         {story && (
           <>
             <p>{story.summary}</p>
-            {story.blocks.map((block, index) =>
-              block.type === 'image' ? (
-                <figure key={index}>
-                  <img src={imageUrl(block.image)} alt={block.alt} />
-                  <figcaption>{block.alt}</figcaption>
-                </figure>
-              ) : block.type === 'heading' ? (
-                <h4 key={index}>{block.text}</h4>
-              ) : (
-                <p key={index}>{block.text}</p>
-              ),
-            )}
             {story.sourceUrl && (
               <a href={story.sourceUrl} target="_blank" rel="noreferrer">
-                Original article ↗
+                Read more on Moretti Forni ↗
               </a>
             )}
           </>

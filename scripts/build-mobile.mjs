@@ -1,7 +1,7 @@
 import { cp, mkdir, rm, writeFile, readdir, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-const api = process.env.NEXT_PUBLIC_API_BASE_URL;
+const api = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.MOBILE_API_BASE_URL;
 if (!api || !/^https:\/\//.test(api))
   throw new Error(
     'Set NEXT_PUBLIC_API_BASE_URL to the hosted HTTPS /api/v1 endpoint for the mobile build.',

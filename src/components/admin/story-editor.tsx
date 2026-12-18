@@ -3,7 +3,7 @@ import { ImageUpload } from './image-upload';
 
 import { useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { isArticleUrl } from '../../features/catalog/article.mjs';
 import {
   apiError,
   draftPath,
@@ -99,11 +99,6 @@ export function StoryEditor({
       ]),
     ),
   );
-  const savedBlockKeys = useRef<Partial<Record<Language, number[]>>>(
-    Object.fromEntries(
-      versions.map((version) => [version.language, version.blocks.map((_, index) => index)]),
-    ),
-  );
   const path = slug ? draftPath('story', slug, language) : undefined;
   const revision = revisions[language];
 
@@ -111,6 +106,19 @@ export function StoryEditor({
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const text = (name: string) => String(form.get(name) ?? '').trim();
+    for (const locale of languages) {
+      if (enabled[locale] && !isArticleUrl(text(locale + '.sourceUrl'))) {
+        setLanguage(locale);
+        const field = event.currentTarget.querySelector<HTMLInputElement>(
+          `[name="${locale}.sourceUrl"]`,
+        );
+        requestAnimationFrame(() => {
+          field?.focus();
+          field?.reportValidity();
+        });
+        return;
+      }
+    }
     const translations = Object.fromEntries(
       languages
         .filter((locale) => enabled[locale])
@@ -126,19 +134,14 @@ export function StoryEditor({
                 category: field('category'),
                 coverImageUrl: field('coverImageUrl') || undefined,
                 coverImageAlt: field('coverImageAlt') || undefined,
-                sourceUrl: field('sourceUrl') || undefined,
-                blocks: JSON.parse(field('blocks')),
+                sourceUrl: field('sourceUrl'),
+                blocks: savedPayloads.current[locale]?.blocks ?? [],
               },
             },
           ];
         }),
     );
     const key = slug ?? (text('slug') || slugify(text('it.title') || text('en.title')));
-    const blockKeys = Object.fromEntries(
-      languages
-        .filter((locale) => enabled[locale])
-        .map((locale) => [locale, JSON.parse(text(`${locale}.blockKeys`))]),
-    ) as Partial<Record<Language, number[]>>;
     void save(async () => {
       const saved = await api.write<StoryDraft[]>(
         'put',
@@ -151,7 +154,6 @@ export function StoryEditor({
       setRevisions(Object.fromEntries(saved.map((draft) => [draft.language, draft.revision])));
       for (const draft of saved) {
         savedPayloads.current[draft.language] = draft.payload;
-        savedBlockKeys.current[draft.language] = blockKeys[draft.language];
       }
       if (!slug)
         onSaved({
@@ -207,38 +209,11 @@ export function StoryEditor({
                       api={api}
                       onUploadBusyChange={setSavingImage}
                       canUpload={Boolean(slug && savedPayloads.current[locale])}
-                      onImageSaved={async (image, blockKey) => {
+                      onImageSaved={async (image) => {
                         const payload = savedPayloads.current[locale];
                         if (!slug || !payload)
                           throw new Error('Save this story version before uploading an image.');
-                        const updated = { ...payload };
-                        let keys = savedBlockKeys.current[locale] ?? [];
-                        if (blockKey === undefined) {
-                          updated.coverImageUrl = image.url;
-                        } else {
-                          keys = [...keys];
-                          const blocks = [...payload.blocks];
-                          const index = keys.indexOf(blockKey);
-                          if (index < 0) {
-                            keys.push(blockKey);
-                            blocks.push({
-                              type: 'image',
-                              image: image.url,
-                              alt: '',
-                              aspectRatio: image.width / image.height,
-                            });
-                          } else {
-                            const block = blocks[index];
-                            if (!block || block.type !== 'image')
-                              throw new Error('The saved article block changed. Reload the story.');
-                            blocks[index] = {
-                              ...block,
-                              image: image.url,
-                              aspectRatio: image.width / image.height,
-                            };
-                          }
-                          updated.blocks = blocks;
-                        }
+                        const updated = { ...payload, coverImageUrl: image.url };
                         setSavingImage(true);
                         try {
                           const draft = await api.write<StoryDraft>(
@@ -251,7 +226,6 @@ export function StoryEditor({
                             },
                           );
                           savedPayloads.current[locale] = draft.payload;
-                          savedBlockKeys.current[locale] = keys;
                           setRevisions((current) => ({ ...current, [locale]: draft.revision }));
                         } finally {
                           setSavingImage(false);
@@ -340,10 +314,6 @@ export function StoryEditor({
   );
 }
 
-function emptyBlock(type: Block['type']): Block {
-  return type === 'image' ? { type, image: '', alt: '', aspectRatio: 1.8 } : { type, text: '' };
-}
-
 function StoryVersionEditor({
   story,
   language,
@@ -357,10 +327,7 @@ function StoryVersionEditor({
   api: StaffApi;
   canUpload: boolean;
   onUploadBusyChange: (busy: boolean) => void;
-  onImageSaved: (
-    image: { url: string; width: number; height: number },
-    blockKey?: number,
-  ) => Promise<void>;
+  onImageSaved: (image: { url: string; width: number; height: number }) => Promise<void>;
 }) {
   const field = (name: string) => `${language}.${name}`;
   const category = story?.category ?? '#RoadToSmartBaking';
@@ -368,23 +335,7 @@ function StoryVersionEditor({
   const [title, setTitle] = useState(story?.title ?? '');
   const [summary, setSummary] = useState(story?.summary ?? '');
   const [cover, setCover] = useState(story?.coverImageUrl ?? '');
-  const [blocks, setBlocks] = useState(() =>
-    (story?.blocks ?? [emptyBlock('paragraph')]).map((block, key) => ({ key, block })),
-  );
-  const [nextKey, setNextKey] = useState(blocks.length);
-
-  function updateBlock(key: number, block: Block) {
-    setBlocks((items) => items.map((item) => (item.key === key ? { key, block } : item)));
-  }
-
-  function move(index: number, direction: -1 | 1) {
-    setBlocks((items) => {
-      const ordered = [...items];
-      [ordered[index], ordered[index + direction]] = [ordered[index + direction], ordered[index]];
-      return ordered;
-    });
-  }
-
+  const [sourceUrl, setSourceUrl] = useState(story?.sourceUrl ?? '');
   return (
     <>
       <div className={styles.heading}>
@@ -408,7 +359,7 @@ function StoryVersionEditor({
           <option value="people">People</option>
         </select>
       </Field>
-      <Field name={field('summary')} label="Summary">
+      <Field name={field('summary')} label="Preview summary">
         <textarea
           name={field('summary')}
           value={summary}
@@ -437,126 +388,26 @@ function StoryVersionEditor({
         label="Cover image alt text"
         value={story?.coverImageAlt}
       />
-      <Field
-        name={field('sourceUrl')}
-        label="Original article link"
-        type="url"
-        value={story?.sourceUrl}
-      />
-      <h3>Article body</h3>
-      {blocks.map(({ key, block }, index) => (
-        <div className={styles.block} key={key}>
-          <div className={styles.heading}>
-            <strong>
-              {index + 1}. {block.type}
-            </strong>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                aria-label={`Move block ${index + 1} up`}
-                disabled={index === 0}
-                onClick={() => move(index, -1)}
-              >
-                <ArrowUp size={15} />
-              </button>
-              <button
-                type="button"
-                aria-label={`Move block ${index + 1} down`}
-                disabled={index === blocks.length - 1}
-                onClick={() => move(index, 1)}
-              >
-                <ArrowDown size={15} />
-              </button>
-              <button
-                type="button"
-                aria-label={`Remove block ${index + 1}`}
-                disabled={blocks.length === 1}
-                onClick={() => setBlocks((items) => items.filter((item) => item.key !== key))}
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
-          </div>
-          {block.type === 'image' ? (
-            <>
-              <label>
-                Image URL or bundled path
-                <input
-                  value={block.image}
-                  onChange={(event) => updateBlock(key, { ...block, image: event.target.value })}
-                  required
-                />
-              </label>
-              <ImageUpload
-                api={api}
-                disabled={!canUpload}
-                onBusyChange={onUploadBusyChange}
-                onUploaded={async (image) => {
-                  updateBlock(key, {
-                    ...block,
-                    image: image.url,
-                    aspectRatio: image.width / image.height,
-                  });
-                  await onImageSaved(image, key);
-                }}
-              />
-              <label>
-                Image alt text
-                <input
-                  value={block.alt}
-                  onChange={(event) => updateBlock(key, { ...block, alt: event.target.value })}
-                />
-              </label>
-              <label>
-                Image source URL
-                <input
-                  type="url"
-                  value={block.sourceUrl ?? ''}
-                  onChange={(event) =>
-                    updateBlock(key, { ...block, sourceUrl: event.target.value || undefined })
-                  }
-                />
-              </label>
-            </>
-          ) : (
-            <label>
-              {block.type === 'heading' ? 'Heading text' : 'Paragraph text'}
-              <textarea
-                value={block.text}
-                onChange={(event) => updateBlock(key, { ...block, text: event.target.value })}
-                required
-              />
-            </label>
-          )}
-        </div>
-      ))}
-      <div className={styles.actions}>
-        {(['paragraph', 'heading', 'image'] as const).map((type) => (
-          <button
-            key={type}
-            type="button"
-            onClick={() => {
-              setBlocks((items) => [...items, { key: nextKey, block: emptyBlock(type) }]);
-              setNextKey(nextKey + 1);
-            }}
-          >
-            <Plus size={14} /> {type}
-          </button>
-        ))}
-      </div>
-      <input
-        type="hidden"
-        name={field('blocks')}
-        value={JSON.stringify(blocks.map(({ block }) => block))}
-      />
-      <input
-        type="hidden"
-        name={field('blockKeys')}
-        value={JSON.stringify(blocks.map(({ key }) => key))}
-      />
-
+      <Field name={field('sourceUrl')} label="Moretti Forni article URL (required)">
+        <input
+          type="url"
+          required
+          name={field('sourceUrl')}
+          value={sourceUrl}
+          placeholder="https://morettiforni.com/it/news/…"
+          onChange={(event) => setSourceUrl(event.target.value)}
+        />
+      </Field>
+      {sourceUrl && !isArticleUrl(sourceUrl) && (
+        <p role="alert">Use the HTTPS link to this article on morettiforni.com.</p>
+      )}
       <Preview image={cover} alt={story?.coverImageAlt} title={title || 'Story title'}>
         <p>{summary}</p>
+        {isArticleUrl(sourceUrl) && (
+          <a href={sourceUrl} target="_blank" rel="noreferrer">
+            Read more on Moretti Forni ↗
+          </a>
+        )}
       </Preview>
     </>
   );

@@ -1,3 +1,4 @@
+import { isArticleUrl } from './article.mjs';
 import { z } from 'zod';
 
 const text = (length) => z.string().trim().min(1).max(length);
@@ -49,6 +50,7 @@ export const shopInput = z.object({
   name: text(160),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
+  hasPage: z.boolean().optional(),
   descriptionIt: text(6000).optional(),
   descriptionEn: text(6000).optional(),
   oven: text(120).optional(),
@@ -74,10 +76,10 @@ export const storyInput = z.object({
   title: text(300),
   summary: text(2000),
   category: text(120),
-  blocks: z.array(block).min(1).max(300),
+  blocks: z.array(block).max(300).default([]),
   coverImageUrl: imageUrl.optional(),
   coverImageAlt: text(300).optional(),
-  sourceUrl: url.optional(),
+  sourceUrl: url.refine(isArticleUrl, 'Enter the HTTPS link to the Moretti Forni article'),
   publish: z.boolean().default(false),
   visible: z.boolean().optional(),
 });

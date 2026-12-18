@@ -97,6 +97,7 @@ describe('Amplify IAM data transport', () => {
     );
     const story = await getStory('test', 'en');
     expect(story.language).toBe('it');
+    expect(story).not.toHaveProperty('blocks');
     expect(send).toHaveBeenCalledTimes(2);
     expect(database).not.toHaveBeenCalled();
   });

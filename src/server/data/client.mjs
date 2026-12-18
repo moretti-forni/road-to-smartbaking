@@ -14,6 +14,8 @@ export async function invokeDataApi(input, transport) {
       }
     }
   }
+  if (result.status === 200 && input.url.startsWith('/api/v1/stories/') && result.body)
+    delete result.body.blocks;
   return result;
 }
 export async function invokeStaffApi(input, transport) {

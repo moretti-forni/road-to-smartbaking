@@ -267,10 +267,11 @@ hr {
   height: 38px;
 }
 .site-header .brand .brand-banner {
-  width: 190px;
+  width: 224px;
   height: auto;
-  max-height: 92px;
+  max-height: 98px;
   object-fit: contain;
+  transform: translateY(7%);
 }
 .brand-name {
   font-size: 15px;
@@ -303,10 +304,10 @@ hr {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
   height: 100%;
-  color: #bdb8ae;
+  color: #e2dfd8;
 }
 .main-nav > a.active {
   color: var(--white);
@@ -362,7 +363,7 @@ hr {
 }
 .powered img {
   display: block;
-  width: 150px;
+  width: 132px;
   max-width: 100%;
   height: auto;
   object-fit: contain;
@@ -393,6 +394,14 @@ hr {
   align-items: flex-end;
   justify-content: space-between;
   gap: 50px;
+}
+.explore-logo {
+  width: 202px;
+  height: 56px;
+  object-fit: cover;
+  object-position: center 38%;
+  margin-left: -16px;
+  filter: brightness(0.13);
 }
 .discover-intro .eyebrow {
   margin-bottom: 17px;
@@ -767,6 +776,9 @@ hr {
   margin-top: 2px;
   color: #bcb7ad;
   font-size: inherit;
+}
+.map-place-card-actions a:only-child {
+  grid-column: 1 / -1;
 }
 .map-place-card-actions {
   display: grid;
@@ -1220,7 +1232,14 @@ hr {
   overflow: hidden;
   color: var(--white);
 }
-.featured-slide > img {
+.feature-content {
+  display: block;
+  height: 100%;
+}
+.feature-content:focus-visible {
+  outline-offset: -4px;
+}
+.feature-content > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1812,10 +1831,17 @@ hr {
   .header-inner {
     gap: 20px;
   }
-  .powered {
-    display: none;
+  .site-header .brand .brand-banner {
+    width: 158px;
+  }
+  .powered img {
+    width: 94px;
+  }
+  .main-nav > a {
+    font-size: 15px;
   }
   .main-nav {
+    gap: 16px;
     margin-left: 0;
   }
   .discover-intro {
@@ -1909,6 +1935,9 @@ hr {
     width: 132px;
     max-height: 64px;
   }
+  .powered img {
+    width: 80px;
+  }
   .brand {
     gap: 8px;
   }
@@ -1941,7 +1970,13 @@ hr {
     font-size: 9px;
     letter-spacing: 0.12em;
   }
+  .explore-logo {
+    width: 156px;
+    height: 44px;
+    margin-left: -12px;
+  }
   .discover-intro .eyebrow {
+    flex-wrap: wrap;
     margin-bottom: 17px;
   }
   .discover-intro h1 {
@@ -2185,6 +2220,8 @@ hr {
     padding: 12px 0;
   }
   .stories-filter .filter-pills {
+    width: 100%;
+    margin-right: 0;
     gap: 3px;
   }
   .stories-filter .pill {
@@ -2457,8 +2494,8 @@ hr {
     place-items: center;
     align-content: center;
     gap: 3px;
-    color: #bdb8ae;
-    font-size: 10px;
+    color: #e2dfd8;
+    font-size: 13px;
     font-weight: 600;
   }
   .mobile-tab-link.active {
@@ -2559,27 +2596,38 @@ hr {
   }
 }
 
-/* Shared category accents preserve the warm, dark discovery palette. */
 .category-pizza {
-  --category-color: #a93d32;
+  --category-color: #bd2137;
+  --category-tint: #ffe6eb;
 }
 .category-restaurant {
-  --category-color: #806036;
+  --category-color: #1855ae;
+  --category-tint: #e3efff;
 }
 .category-qsr {
-  --category-color: #726222;
+  --category-color: #984600;
+  --category-tint: #ffedcc;
 }
 .category-bakery {
-  --category-color: #4b6844;
+  --category-color: #08714b;
+  --category-tint: #ddf6e8;
 }
 .category-hotel {
-  --category-color: #665181;
+  --category-color: #7433a6;
+  --category-tint: #f2e6ff;
 }
 .pill[class*='category-'] {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   color: var(--category-color);
+  background: var(--category-tint);
+  border-color: color-mix(in srgb, var(--category-color) 25%, transparent);
+  font-weight: 600;
+  font-size: 12px;
+}
+.pill[class*='category-']:hover {
+  border-color: var(--category-color);
 }
 .pill[class*='category-'].active {
   color: #fff;

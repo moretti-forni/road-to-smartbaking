@@ -10,6 +10,8 @@ One Capacitor app ships to iOS and Android. It packages a React Router build fro
 
 ## Build and run against dev
 
+For local mobile builds, add `MOBILE_API_BASE_URL=https://dev.roadtosmartbaking.com/api/v1` to `.env.local` to leave the web API unchanged. An explicit `NEXT_PUBLIC_API_BASE_URL` takes precedence.
+
 Run these commands from the repository root. The API and media URLs are embedded at build time. Run the sync again whenever either URL changes.
 
 ```sh

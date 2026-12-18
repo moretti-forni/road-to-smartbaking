@@ -57,6 +57,7 @@ it('saves only the uploaded shop image, leaving edited text unsaved', async () =
     visible: true,
   } as Shop;
   render(<ShopEditor shop={shop} api={api} save={vi.fn()} busy={false} onSaved={vi.fn()} />);
+  expect((screen.getByLabelText('Public listing') as HTMLSelectElement).value).toBe('page');
   fireEvent.change(screen.getByLabelText('Shop name'), { target: { value: 'Unsaved name' } });
   upload();
   await waitFor(() => expect(write).toHaveBeenCalledTimes(3));
@@ -93,49 +94,26 @@ it('saves only the uploaded story cover, leaving edited text unsaved', async () 
     />,
   );
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Unsaved title' } });
+  expect(screen.queryByLabelText('Paragraph text')).toBeNull();
+  expect(screen.getByLabelText(/Moretti Forni article URL/)).toBeTruthy();
   upload();
   await waitFor(() => expect(write).toHaveBeenCalledTimes(3));
   const [, path, data] = write.mock.calls[2];
+  expect(data.payload.blocks).toEqual(story.blocks);
   expect(path).toBe('drafts/story/test/it');
   expect(data.payload.title).toBe('Saved title');
   expect(data.payload.coverImageUrl).toBe('https://storage.example/image.webp');
   expect(data.revision).toBeNull();
 });
 
-it('adds an uploaded article image to the saved blocks without saving edited text', async () => {
-  const { api, write } = apiForUpload();
-  const story = {
-    slug: 'test',
-    language: 'it' as const,
-    title: 'Saved title',
-    summary: 'Saved summary',
-    category: 'pizza',
-    coverImageUrl: null,
-    coverImageAlt: null,
-    sourceUrl: null,
-    sourcePublishedAt: null,
-    visible: true,
-    blocks: [{ type: 'paragraph' as const, text: 'Saved text' }],
-  };
-  render(
-    <StoryEditor
-      slug="test"
-      versions={[story]}
-      api={api}
-      save={vi.fn()}
-      busy={false}
-      onSaved={vi.fn()}
-    />,
+it('defaults new listings to directions only and allows a dedicated page without a photo', () => {
+  const { api } = apiForUpload();
+  render(<ShopEditor api={api} save={vi.fn()} busy={false} onSaved={vi.fn()} />);
+  const mode = screen.getByLabelText('Public listing') as HTMLSelectElement;
+  expect(mode.value).toBe('directions');
+  fireEvent.change(mode, { target: { value: 'page' } });
+  expect(mode.value).toBe('page');
+  expect((screen.getByLabelText(/Image URL or bundled path/) as HTMLInputElement).required).toBe(
+    false,
   );
-  fireEvent.change(screen.getByLabelText('Paragraph text'), { target: { value: 'Unsaved text' } });
-  fireEvent.click(screen.getByRole('button', { name: 'image' }));
-  fireEvent.change(screen.getAllByLabelText('Upload image')[1], {
-    target: { files: [new File(['image'], 'photo.jpg', { type: 'image/jpeg' })] },
-  });
-  await waitFor(() => expect(write).toHaveBeenCalledTimes(3));
-  const [, , data] = write.mock.calls[2];
-  expect(data.payload.blocks).toEqual([
-    { type: 'paragraph', text: 'Saved text' },
-    { type: 'image', image: 'https://storage.example/image.webp', alt: '', aspectRatio: 2 },
-  ]);
 });

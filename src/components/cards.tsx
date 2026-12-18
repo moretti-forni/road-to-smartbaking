@@ -1,5 +1,6 @@
 'use client';
 
+import { ArticleLink } from '../components/article-link';
 import Link from 'next/link';
 import { useState } from 'react';
 import { CategoryIcon, categoryColors } from './category-icon';
@@ -41,19 +42,22 @@ export function RestaurantCard({
   const { locale } = useParams<{ locale: string; slug: string }>();
   const { t } = useTranslation();
   const [imageFailed, setImageFailed] = useState(false);
+  const hasPage = restaurant.hasPage !== false;
   const hasImage = Boolean(restaurant.image) && !imageFailed;
   return (
     <article
       id={`venue-${restaurant.id}`}
-      className={`${styles.card} ${selected ? styles.selected : ''}`}
+      className={`${styles.card} ${!hasImage ? styles.noPhoto : ''} ${selected ? styles.selected : ''}`}
       onMouseEnter={onSelect}
       onFocus={onSelect}
     >
-      <Link
-        className={styles.cardLink}
-        href={`/${locale}/restaurants/${restaurant.id}`}
-        aria-label={restaurant.name}
-      />
+      {hasPage && (
+        <Link
+          className={styles.cardLink}
+          href={`/${locale}/restaurants/${restaurant.id}`}
+          aria-label={restaurant.name}
+        />
+      )}
       {hasImage && (
         <div className={styles.imageWrap}>
           {restaurant.image && (
@@ -86,7 +90,7 @@ export function RestaurantCard({
         </div>
         <h3 title={restaurant.name}>{restaurant.name}</h3>
         <a
-          className={styles.location}
+          className={hasPage ? styles.location : `${styles.location} ${styles.directionsOnly}`}
           href={restaurant.mapsUrl}
           target="_blank"
           rel="noreferrer"
@@ -103,6 +107,7 @@ export function RestaurantCard({
               </span>
             )}
           </span>
+          {!hasPage && <span className={styles.directions}>{t('directions')}</span>}
           <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </div>
@@ -110,39 +115,36 @@ export function RestaurantCard({
   );
 }
 export function StoryCard({ story }: { story: StorySummary }) {
-  const { locale } = useParams<{ locale: string; slug: string }>();
   const { t } = useTranslation();
   return (
     <article className={styles.story}>
-      <Link
-        className={styles.storyImage}
-        href={`/${locale}/stories/${story.slug}`}
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        {story.cover.image && (
-          <img src={imageUrl(story.cover.image)} alt="" loading="lazy" width="600" height="400" />
-        )}
-        <span className={styles.storyArrow}>
-          <ArrowUpRight size={22} />
-        </span>
-      </Link>
       <SaveButton id={`story:${story.slug}`} label={story.title} />
-      <div className={styles.storyBody}>
-        <div className={styles.metadata}>
-          <span>{t(storyCategory(story))}</span>
-          {story.readMinutes > 0 && (
-            <span>
-              <Clock3 size={13} />
-              {story.readMinutes} {t('read')}
-            </span>
+      <ArticleLink story={story} className={styles.storyContent}>
+        <div className={styles.storyImage}>
+          {story.cover.image && (
+            <img src={imageUrl(story.cover.image)} alt="" loading="lazy" width="600" height="400" />
           )}
+          <span className={styles.storyArrow}>
+            <ArrowUpRight size={22} />
+          </span>
         </div>
-        <h3 lang={story.language}>
-          <Link href={`/${locale}/stories/${story.slug}`}>{story.title}</Link>
-        </h3>
-        <p lang={story.language}>{story.summary}</p>
-      </div>
+        <div className={styles.storyBody}>
+          <div className={styles.metadata}>
+            <span>{t(storyCategory(story))}</span>
+            {story.readMinutes > 0 && (
+              <span>
+                <Clock3 size={13} />
+                {story.readMinutes} {t('read')}
+              </span>
+            )}
+          </div>
+          <h3 lang={story.language}>{story.title}</h3>
+          <p lang={story.language}>{story.summary}</p>
+          <span className={styles.articleLink}>
+            {t('source')} <ArrowUpRight size={16} aria-hidden="true" />
+          </span>
+        </div>
+      </ArticleLink>
     </article>
   );
 }

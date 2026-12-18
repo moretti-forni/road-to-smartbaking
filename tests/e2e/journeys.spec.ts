@@ -39,7 +39,7 @@ test('discovery search, empty recovery, restaurant details and saved persistence
   ).toBeVisible();
 });
 
-test('stories carousel, filtering, deep article route and language switch', async ({
+test('stories carousel, filtering, direct article links and language switch', async ({
   page,
 }, testInfo) => {
   await page.goto('/it/stories');
@@ -52,11 +52,16 @@ test('stories carousel, filtering, deep article route and language switch', asyn
   const search = page.getByRole('textbox', { name: 'Cerca nelle storie' });
   await search.fill('Bedin');
   await expect(page.locator('.stories-grid article')).toHaveCount(1);
-  await page.locator('.stories-grid h3 a').first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Bedin');
-  await expect(page.locator('.article-body p').first()).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Bedin');
+  const article = page.locator('.stories-grid article a');
+  await expect(article).toHaveAttribute(
+    'href',
+    'https://morettiforni.com/it/news/bedin-tradizione-nuovo-modo-di-produrre',
+  );
+  await expect(article).toHaveAttribute('target', '_blank');
+  await expect(page.locator('.featured-slide a').first()).toHaveAttribute(
+    'href',
+    /^https:\/\/morettiforni\.com\//,
+  );
   await page.getByRole('link', { name: 'Switch to English' }).click();
   await expect(page.getByText(/Original article in Italian/)).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

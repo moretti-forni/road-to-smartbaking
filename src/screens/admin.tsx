@@ -56,7 +56,7 @@ const navigation = [
 const descriptions = {
   overview: 'Manage the shops and stories that bring the Moretti network to life.',
   shops: 'Manage listings, location pins and the content customers see.',
-  stories: 'Edit and publish the Italian and English versions of each story.',
+  stories: 'Manage Italian and English previews and their Moretti Forni article links.',
   requests: 'Review incoming listing requests and prepare approved shops.',
 };
 type Record =
@@ -70,7 +70,7 @@ function describe(record: Record) {
       return {
         key: record.data.slug,
         title: record.data.name,
-        detail: `${record.data.city} · ${record.data.country}`,
+        detail: `${record.data.city} · ${record.data.country} · ${record.data.hasPage === false ? 'Directions only' : 'Dedicated page'}`,
         image: record.data.imageUrl,
         visible: record.data.visible,
         draft: Boolean(record.data.draftRevision),

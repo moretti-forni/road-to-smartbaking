@@ -8,6 +8,7 @@ export type Shop = {
   category: Restaurant['kind'];
   latitude: number;
   longitude: number;
+  hasPage?: boolean;
   imageUrl: string | null;
   imageAltIt: string | null;
   imageAltEn: string | null;
@@ -30,6 +31,7 @@ export type ApiStory = Omit<StorySummary, 'cover' | 'readMinutes' | 'sourceUrl'>
 export function shopRecord(shop: Shop): Restaurant {
   return {
     id: shop.slug,
+    hasPage: shop.hasPage ?? true,
     name: shop.name,
     city: shop.city,
     address: shop.address,

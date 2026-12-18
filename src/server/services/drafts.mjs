@@ -1,3 +1,4 @@
+import { storyInput } from '../../features/catalog/validation.mjs';
 import { createShop, saveStory, updateShop } from '../repositories/catalog.mjs';
 
 // Table names come exclusively from this fixed map, never from request input.
@@ -127,6 +128,7 @@ export async function publishDraft(db, key, revision) {
       return undefined;
     }
     const payload = { ...draft.payload, visible: true };
+    if (key.kind === 'story') storyInput.parse(payload);
     const live =
       key.kind === 'shop'
         ? ((await updateShop(client, { ...payload, slug: key.slug })) ??

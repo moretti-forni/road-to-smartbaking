@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { publishedRestaurants } from '../data/restaurants';
-import type { Story } from '../data/content';
 import { storyIndex, type StorySummary } from '../data/story-index';
 import { publicHttp, usesPublicApi } from './http';
 
@@ -35,7 +34,7 @@ export async function fetchShops(signal?: AbortSignal) {
 
 export async function fetchShop(slug: string, signal: AbortSignal) {
   const shop = await get<Shop>(`/shops/${encodeURIComponent(slug)}`, signal);
-  if (!shop) throw new Response('Not found', { status: 404 });
+  if (!shop || shop.hasPage === false) throw new Response('Not found', { status: 404 });
   return shopRecord(shop);
 }
 
@@ -55,11 +54,11 @@ async function fetchStories(locale: string | undefined, signal: AbortSignal) {
 
 export async function fetchStory(slug: string, locale: string | undefined, signal: AbortSignal) {
   const key = encodeURIComponent(slug);
-  type Detail = ApiStory & Pick<Story, 'blocks'>;
-  const translated = locale === 'en' ? await get<Detail>(`/stories/en/${key}`, signal) : undefined;
-  const story = translated ?? (await get<Detail>(`/stories/it/${key}`, signal));
+  const translated =
+    locale === 'en' ? await get<ApiStory>(`/stories/en/${key}`, signal) : undefined;
+  const story = translated ?? (await get<ApiStory>(`/stories/it/${key}`, signal));
   if (!story) throw new Response('Not found', { status: 404 });
-  return { ...storyRecord(story), blocks: story.blocks };
+  return storyRecord(story);
 }
 
 export function useStories(locale?: string, enabled = true) {

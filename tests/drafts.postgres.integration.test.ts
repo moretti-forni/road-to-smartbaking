@@ -10,7 +10,13 @@ import {
   saveStoryDrafts,
   listDrafts,
 } from '../src/server/services/drafts.mjs';
-import { getShop, getStory } from '../src/server/repositories/catalog.mjs';
+import {
+  createShop,
+  updateShop,
+  listShops,
+  getShop,
+  getStory,
+} from '../src/server/repositories/catalog.mjs';
 const suite = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 suite('four-table embedded drafts', () => {
   const schema = `draft_test_${randomUUID().replaceAll('-', '')}`;
@@ -23,11 +29,13 @@ suite('four-table embedded drafts', () => {
     address: 'Street 1',
     city: 'Roma',
     country: 'Italy',
+    hasPage: true,
     latitude: 41,
     longitude: 12,
   };
   const story = {
     title: 'First story',
+    sourceUrl: 'https://morettiforni.com/it/news/test',
     summary: 'Summary',
     category: 'pizza',
     blocks: [{ type: 'paragraph', text: 'Body' }],
@@ -90,6 +98,21 @@ suite('four-table embedded drafts', () => {
     expect(published.name).toBe('Edited shop');
     expect(await publishDraft(db, edit, edit.revision)).toBeUndefined();
   });
+  it('lists photo-free shops without a page until staff enable one', async () => {
+    const listing = { ...shop, slug: 'simple', hasPage: undefined, visible: true };
+    const created = await createShop(db, listing);
+    expect(created.hasPage).toBe(false);
+    expect(created.imageUrl).toBeNull();
+    expect(await getShop(db, listing.slug)).toBeUndefined();
+    const rows = await listShops(db, { limit: 100, offset: 0, q: null, category: null });
+    expect(rows).toContainEqual(expect.objectContaining({ slug: listing.slug, hasPage: false }));
+    await updateShop(db, { ...listing, hasPage: true });
+    expect((await getShop(db, listing.slug)).hasPage).toBe(true);
+    await updateShop(db, { ...listing, hasPage: false });
+    expect(await getShop(db, listing.slug)).toBeUndefined();
+    await db.query('UPDATE rtsm_shop SET frontend_source = NULL WHERE slug = $1', [listing.slug]);
+    expect((await getShop(db, listing.slug)).hasPage).toBe(true);
+  });
   it('saves bilingual drafts atomically, preserves translations, and isolates public stories', async () => {
     const entries = ['it', 'en'].map((language) => ({
       kind: 'story',
@@ -108,6 +131,7 @@ suite('four-table embedded drafts', () => {
       { ...entries[0], newRecord: false, payload: { ...story, title: 'Private edit' } },
     ]);
     if (!next) throw new Error('Draft update failed');
+    expect(await getStory(db, entries[0])).not.toHaveProperty('blocks');
     expect((await getStory(db, entries[0])).title).toBe('First story');
     const failed = await saveStoryDrafts(db, [
       {

@@ -25,6 +25,7 @@ import {
   type DiscoverySuggestion,
 } from '../services/discovery';
 
+import { publicPath } from '../utils/public-path';
 import { useShops } from '../services/catalog';
 
 const DiscoveryMap = lazy(() => import('../components/discovery-map'));
@@ -232,6 +233,13 @@ export default function Explore() {
       <section className="container discover-intro">
         <div>
           <span className="eyebrow">
+            <img
+              className="explore-logo"
+              src={publicPath('/brand/road-to-smartbaking-transparent.png')}
+              alt="#RoadToSmartBaking"
+              width="512"
+              height="250"
+            />
             <span className="small-line" />
             {t('eyebrow')}
           </span>

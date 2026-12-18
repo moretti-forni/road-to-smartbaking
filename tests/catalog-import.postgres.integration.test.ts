@@ -9,7 +9,7 @@ import {
   importCatalog,
   catalogCounts,
 } from '../scripts/lib/catalog-import.mjs';
-import { getStory, getShop } from '../src/server/repositories/catalog.mjs';
+import { getStaffStory, getStory, getShop } from '../src/server/repositories/catalog.mjs';
 const suite = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 suite('controlled catalog import', () => {
   const schema = `import_test_${randomUUID().replaceAll('-', '')}`;
@@ -53,7 +53,10 @@ suite('controlled catalog import', () => {
     expect(await getShop(db, 'desdott')).toBeUndefined();
     const first = plan.stories[0];
     const stored = await getStory(db, { slug: first.slug, language: 'it' });
-    expect(stored.blocks).toEqual(first.blocks);
+    expect(stored).not.toHaveProperty('blocks');
+    expect((await getStaffStory(db, { slug: first.slug, language: 'it' })).blocks).toEqual(
+      first.blocks,
+    );
     expect(stored.coverImageUrl).toBe(first.coverImageUrl);
     expect(new Date(stored.sourcePublishedAt).toISOString()).toBe(first.sourcePublishedAt);
     expect(await getStory(db, { slug: first.slug, language: 'en' })).toBeUndefined();

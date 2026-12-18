@@ -1,5 +1,7 @@
 import { consentRecord } from '../../features/catalog/registration-consent.mjs';
-const publicShop = `slug, name, category, address, city, country, latitude, longitude,
+// Existing listings predate the page setting and retain their published URLs.
+const hasPage = "COALESCE((frontend_source->>'hasPage')::boolean, true)";
+const publicShop = `${hasPage} AS "hasPage", slug, name, category, address, city, country, latitude, longitude,
   description_it AS "descriptionIt", description_en AS "descriptionEn",
   website_url AS website, image_url AS "imageUrl", image_alt_it AS "imageAltIt",
   image_alt_en AS "imageAltEn", frontend_source->>'mapsUrl' AS "mapsUrl",
@@ -35,7 +37,11 @@ export async function listShops(db, { q, category, limit, offset }) {
 }
 
 export function getShop(db, slug) {
-  return one(db, `SELECT ${publicShop} FROM rtsm_shop WHERE slug = $1 AND ${shopVisible}`, [slug]);
+  return one(
+    db,
+    `SELECT ${publicShop} FROM rtsm_shop WHERE slug = $1 AND ${shopVisible} AND ${hasPage}`,
+    [slug],
+  );
 }
 
 export async function listStories(db, { language, limit, offset }) {
@@ -50,7 +56,7 @@ export async function listStories(db, { language, limit, offset }) {
 export function getStory(db, { language, slug }) {
   return one(
     db,
-    `SELECT ${storySummary}, blocks FROM rtsm_story
+    `SELECT ${storySummary} FROM rtsm_story
     WHERE language = $1 AND slug = $2 AND ${storyVisible}`,
     [language, slug],
   );
@@ -145,6 +151,7 @@ function shopValues(shop) {
     shop.imageAltIt,
     shop.imageAltEn,
     shop.visible ?? false,
+    shop.hasPage ?? null,
   ];
 }
 
@@ -154,9 +161,9 @@ export function createShop(db, shop) {
     `INSERT INTO rtsm_shop
     (slug, name, category, address, city, country, latitude, longitude, description_it,
       description_en, oven_model, website_url, image_url, image_alt_it, image_alt_en,
-      verified_at, approved_at, published_at)
+      verified_at, approved_at, published_at, frontend_source)
     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,now(),now(),
-      CASE WHEN $16 THEN now() END)
+      CASE WHEN $16 THEN now() END, jsonb_build_object('hasPage', COALESCE($17::boolean, false)))
     RETURNING ${shopColumns}`,
     shopValues(shop),
   );
@@ -173,10 +180,11 @@ export function updateShop(db, shop) {
       WHEN NOT $16 AND published_at > now() THEN NULL ELSE published_at END,
     suspended_at = CASE WHEN $16 OR published_at > now() THEN NULL
       WHEN published_at IS NOT NULL THEN COALESCE(suspended_at, now()) END,
-    frontend_source = CASE WHEN (name, address, city, country, latitude, longitude)
+    frontend_source = COALESCE(CASE WHEN (name, address, city, country, latitude, longitude)
       IS DISTINCT FROM ($2,$4,$5,$6,$7,$8)
       THEN frontend_source - ARRAY['mapsUrl', 'locationNote', 'coordinatePrecision']
-      ELSE frontend_source END,
+      ELSE frontend_source END, '{}'::jsonb) ||
+      jsonb_build_object('hasPage', COALESCE($17::boolean, ${hasPage})),
     updated_at = now()
     WHERE slug = $1 RETURNING ${shopColumns}`,
     shopValues(shop),

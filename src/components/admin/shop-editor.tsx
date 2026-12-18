@@ -67,6 +67,7 @@ export function ShopEditor({
 
   const defaults = shop ?? request?.review.details;
   const [name, setName] = useState(shop?.name ?? request?.review.details.businessName ?? '');
+  const [hasPage, setHasPage] = useState(shop ? (shop.hasPage ?? true) : false);
   const [image, setImage] = useState(shop?.imageUrl ?? '');
   const [language, setLanguage] = useState<'it' | 'en'>('it');
   const [localized, setLocalized] = useState({
@@ -105,6 +106,7 @@ export function ShopEditor({
     const payload = {
       slug: shop?.slug ?? (text('slug') || slugify(name)),
       name,
+      hasPage,
       category: text('category'),
       address: text('address'),
       city: text('city'),
@@ -202,6 +204,16 @@ export function ShopEditor({
                 </label>
               )}
               <CategoryField value={defaults?.category} />
+              <Field name="hasPage" label="Public listing">
+                <select
+                  name="hasPage"
+                  value={hasPage ? 'page' : 'directions'}
+                  onChange={(event) => setHasPage(event.target.value === 'page')}
+                >
+                  <option value="directions">Directions only</option>
+                  <option value="page">Dedicated page and directions</option>
+                </select>
+              </Field>
               <Field name="oven" label="Moretti oven" value={defaults?.oven} />
               <Field name="address" label="Street address" value={defaults?.address} required />
               <Field name="city" label="City" value={defaults?.city} required />
@@ -232,7 +244,7 @@ export function ShopEditor({
                 />
               </Field>
             </div>
-            <Field name="imageUrl" label="Image URL or bundled path">
+            <Field name="imageUrl" label="Image URL or bundled path (optional)">
               <input
                 name="imageUrl"
                 value={image}
@@ -391,7 +403,8 @@ export function ShopEditor({
           )}
         </section>
         <Preview image={image} alt={localized[language].alt} title={name || 'Shop name'}>
-          <p lang={language}>{localized[language].description}</p>
+          <p>{hasPage ? 'Dedicated page and directions' : 'Directions only'}</p>
+          {hasPage && <p lang={language}>{localized[language].description}</p>}
         </Preview>
       </div>
     </>

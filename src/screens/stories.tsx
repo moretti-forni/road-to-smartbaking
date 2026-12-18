@@ -1,7 +1,7 @@
 'use client';
 
+import { ArticleLink } from '../components/article-link';
 import { useRef, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useSearchParams } from '../lib/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, Search } from 'lucide-react';
@@ -91,30 +91,29 @@ export default function Stories() {
                 aria-label={`${index + 1} / ${featured.length}`}
                 inert={index !== active}
               >
-                <img
-                  src={imageUrl(story.cover.image)}
-                  alt={story.cover.alt}
-                  fetchPriority={index === 0 ? 'high' : 'auto'}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  width="1170"
-                  height="650"
-                />
-                <div className="feature-overlay" />
-                <div className="feature-copy">
-                  <span className="feature-category">{t(storyCategory(story))}</span>
-                  <h2 lang={story.language}>
-                    <Link href={`/${locale}/stories/${story.slug}`}>{story.title}</Link>
-                  </h2>
-                  <p lang={story.language}>{story.summary}</p>
-                  <Link className="feature-link" href={`/${locale}/stories/${story.slug}`}>
-                    {t('readStory')}
-                    <ArrowUpRight size={18} />
-                  </Link>
-                </div>
-                <span className="feature-index">
-                  0{index + 1}
-                  <span> / 0{featured.length}</span>
-                </span>
+                <ArticleLink story={story} className="feature-content">
+                  <img
+                    src={imageUrl(story.cover.image)}
+                    alt={story.cover.alt}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    width="1170"
+                    height="650"
+                  />
+                  <div className="feature-overlay" />
+                  <div className="feature-copy">
+                    <span className="feature-category">{t(storyCategory(story))}</span>
+                    <h2 lang={story.language}>{story.title}</h2>
+                    <p lang={story.language}>{story.summary}</p>
+                    <span className="feature-link">
+                      {t('source')} <ArrowUpRight size={16} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <span className="feature-index">
+                    0{index + 1}
+                    <span> / 0{featured.length}</span>
+                  </span>
+                </ArticleLink>
               </article>
             ))}
           </div>
